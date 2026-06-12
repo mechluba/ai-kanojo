@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TTS RP 情绪试听对比</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">TTS RP Emotion Test</p>
+          <h1>中文角色语音试听对比</h1>
+        </div>
+        <div class="meta">
+          <span>10 个 galgame / RP 情绪</span>
+          <span>2026-06-09</span>
+        </div>
+      </header>
+
+      <section class="summary-grid" aria-label="Provider summary">
+        <article>
+          <h2>MiniMax</h2>
+          <p>新版参考音频克隆，使用语义改写、声学标签、轻量 emotion、语速控制，pitch 保持 0。</p>
+        </article>
+        <article>
+          <h2>MiniMax 二次元</h2>
+          <p>新版克隆音色，强化 galgame 台词、角色语气词和声学标签，pitch 保持 0。</p>
+        </article>
+
+        <article>
+          <h2>MiniMax + 声音分离</h2>
+          <p>上一版声音分离参考音频克隆，同样使用 MiniMax 的标签和情绪控制。</p>
+        </article>
+        <article>
+          <h2>豆包</h2>
+          <p>V3 seed-icl-2.0，使用隐藏 context_texts、语义改写、speech_rate、emotion_scale，不使用内嵌标签。</p>
+        </article>
+      </section>
+
+      <section class="preview-strip" aria-label="Clone preview">
+        <div>
+          <span class="pill">MiniMax 新克隆预览</span>
+          <p>先听这个判断新版参考音频的音色基准。</p>
+        </div>
+        <audio controls preload="metadata" src="./audio/minimax/00-clone-preview.mp3"></audio>
+      </section>
+
+      <section class="comparison" aria-label="Audio comparison">
+        <div class="comparison-head">
+          <span>情绪 / 台词</span>
+          <span>MiniMax</span>
+          <span>MiniMax 二次元</span>
+          <span>MiniMax + 声音分离</span>
+          <span>豆包</span>
+        </div>
+
+        <article class="row">
+          <div class="prompt">
+            <strong>安抚温柔</strong>
+            <p>没关系，我在这里。你先慢慢说，我会陪你一起看完的。</p>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax/01-comforting.mp3"></audio>
+            <a href="./audio/minimax/01-comforting.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-anime/01-comforting.mp3"></audio>
+            <a href="./audio/minimax-anime/01-comforting.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-isolated/01-comforting.mp3"></audio>
+            <a href="./audio/minimax-isolated/01-comforting.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/doubao/01-comforting.mp3"></audio>
+            <a href="./audio/doubao/01-comforting.mp3">mp3</a>
+          </div>
+        </article>
+
+        <article class="row">
+          <div class="prompt">
+            <strong>害羞不确定</strong>
+            <p>你、你别一直看着我啦……我只是，有一点点不好意思。</p>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax/02-shy.mp3"></audio>
+            <a href="./audio/minimax/02-shy.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-anime/02-shy.mp3"></audio>
+            <a href="./audio/minimax-anime/02-shy.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-isolated/02-shy.mp3"></audio>
+            <a href="./audio/minimax-isolated/02-shy.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/doubao/02-shy.mp3"></audio>
+            <a href="./audio/doubao/02-shy.mp3">mp3</a>
+          </div>
+        </article>
+
+        <article class="row">
+          <div class="prompt">
+            <strong>调皮打趣</strong>
+            <p>哎呀，被我发现了吧？你刚才是不是在偷偷期待我夸你。</p>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax/03-playful-tease.mp3"></audio>
+            <a href="./audio/minimax/03-playful-tease.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-anime/03-playful-tease.mp3"></audio>
+            <a href="./audio/minimax-anime/03-playful-tease.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-isolated/03-playful-tease.mp3"></audio>
+            <a href="./audio/minimax-isolated/03-playful-tease.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/doubao/03-playful-tease.mp3"></audio>
+            <a href="./audio/doubao/03-playful-tease.mp3">mp3</a>
+          </div>
+        </article>
+
+        <article class="row">
+          <div class="prompt">
+            <strong>重逢开心</strong>
+            <p>你终于回来了！我等了你好久，还以为你今天不会来了。</p>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax/04-reunion-happy.mp3"></audio>
+            <a href="./audio/minimax/04-reunion-happy.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-anime/04-reunion-happy.mp3"></audio>
+            <a href="./audio/minimax-anime/04-reunion-happy.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-isolated/04-reunion-happy.mp3"></audio>
+            <a href="./audio/minimax-isolated/04-reunion-happy.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/doubao/04-reunion-happy.mp3"></audio>
+            <a href="./audio/doubao/04-reunion-happy.mp3">mp3</a>
+          </div>
+        </article>
+
+        <article class="row">
+          <div class="prompt">
+            <strong>吃醋委屈</strong>
+            <p>我没有生气……只是你刚才跟她说话的时候，笑得也太开心了吧。</p>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax/05-jealous-sulk.mp3"></audio>
+            <a href="./audio/minimax/05-jealous-sulk.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-anime/05-jealous-sulk.mp3"></audio>
+            <a href="./audio/minimax-anime/05-jealous-sulk.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-isolated/05-jealous-sulk.mp3"></audio>
+            <a href="./audio/minimax-isolated/05-jealous-sulk.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/doubao/05-jealous-sulk.mp3"></audio>
+            <a href="./audio/doubao/05-jealous-sulk.mp3">mp3</a>
+          </div>
+        </article>
+
+        <article class="row">
+          <div class="prompt">
+            <strong>嘴硬生气</strong>
+            <p>笨蛋，这种事不要让我说第二遍啦。我才不是特地担心你。</p>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax/06-tsundere-angry.mp3"></audio>
+            <a href="./audio/minimax/06-tsundere-angry.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-anime/06-tsundere-angry.mp3"></audio>
+            <a href="./audio/minimax-anime/06-tsundere-angry.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-isolated/06-tsundere-angry.mp3"></audio>
+            <a href="./audio/minimax-isolated/06-tsundere-angry.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/doubao/06-tsundere-angry.mp3"></audio>
+            <a href="./audio/doubao/06-tsundere-angry.mp3">mp3</a>
+          </div>
+        </article>
+
+        <article class="row">
+          <div class="prompt">
+            <strong>害怕依赖</strong>
+            <p>等一下，别走太远……这里有点黑，我想跟在你旁边。</p>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax/07-scared-dependent.mp3"></audio>
+            <a href="./audio/minimax/07-scared-dependent.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-anime/07-scared-dependent.mp3"></audio>
+            <a href="./audio/minimax-anime/07-scared-dependent.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-isolated/07-scared-dependent.mp3"></audio>
+            <a href="./audio/minimax-isolated/07-scared-dependent.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/doubao/07-scared-dependent.mp3"></audio>
+            <a href="./audio/doubao/07-scared-dependent.mp3">mp3</a>
+          </div>
+        </article>
+
+        <article class="row">
+          <div class="prompt">
+            <strong>低落自责</strong>
+            <p>对不起，我好像又搞砸了。明明只是想帮上你的忙。</p>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax/08-sad-self-blame.mp3"></audio>
+            <a href="./audio/minimax/08-sad-self-blame.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-anime/08-sad-self-blame.mp3"></audio>
+            <a href="./audio/minimax-anime/08-sad-self-blame.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-isolated/08-sad-self-blame.mp3"></audio>
+            <a href="./audio/minimax-isolated/08-sad-self-blame.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/doubao/08-sad-self-blame.mp3"></audio>
+            <a href="./audio/doubao/08-sad-self-blame.mp3">mp3</a>
+          </div>
+        </article>
+
+        <article class="row">
+          <div class="prompt">
+            <strong>睡前困倦</strong>
+            <p>嗯……时间不早了。你靠近一点，我小声陪你说到睡着。</p>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax/09-sleepy-bedtime.mp3"></audio>
+            <a href="./audio/minimax/09-sleepy-bedtime.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-anime/09-sleepy-bedtime.mp3"></audio>
+            <a href="./audio/minimax-anime/09-sleepy-bedtime.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-isolated/09-sleepy-bedtime.mp3"></audio>
+            <a href="./audio/minimax-isolated/09-sleepy-bedtime.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/doubao/09-sleepy-bedtime.mp3"></audio>
+            <a href="./audio/doubao/09-sleepy-bedtime.mp3">mp3</a>
+          </div>
+        </article>
+
+        <article class="row">
+          <div class="prompt">
+            <strong>紧张告白</strong>
+            <p>我想了很久，还是想亲口告诉你。我喜欢你，不只是朋友那种。</p>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax/10-nervous-confession.mp3"></audio>
+            <a href="./audio/minimax/10-nervous-confession.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-anime/10-nervous-confession.mp3"></audio>
+            <a href="./audio/minimax-anime/10-nervous-confession.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/minimax-isolated/10-nervous-confession.mp3"></audio>
+            <a href="./audio/minimax-isolated/10-nervous-confession.mp3">mp3</a>
+          </div>
+          <div class="sample">
+            <audio controls preload="metadata" src="./audio/doubao/10-nervous-confession.mp3"></audio>
+            <a href="./audio/doubao/10-nervous-confession.mp3">mp3</a>
+          </div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

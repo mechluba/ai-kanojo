@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.vite/
+outputs/
+apps/galpet-mvp/reports/
+
+.env
+.env.*
+!.env.example
+
+.DS_Store
+
+.worktrees/
+worktrees/

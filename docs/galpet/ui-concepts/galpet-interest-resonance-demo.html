@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>兴趣共振路径 Demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #697386;
+      --line: #d8e0ea;
+      --blue: #3478f6;
+      --rose: #e8577e;
+      --green: #11a37f;
+      --panel: #fff;
+      --shadow: 0 18px 58px rgba(24, 32, 48, .16);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 14%, rgba(52, 120, 246, .13), transparent 28%),
+        radial-gradient(circle at 84% 16%, rgba(232, 87, 126, .13), transparent 30%),
+        linear-gradient(135deg, #eef4fb 0%, #f8f4ef 52%, #edf8f5 100%);
+    }
+
+    .workspace {
+      width: min(1160px, calc(100vw - 32px));
+      min-height: 100vh;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(320px, 420px) minmax(300px, 1fr);
+      gap: 28px;
+      align-items: center;
+      padding: 28px 0;
+    }
+
+    .phone-shell {
+      width: min(100%, 420px);
+      aspect-ratio: 390 / 812;
+      margin: 0 auto;
+      padding: 12px;
+      border-radius: 34px;
+      background: #111827;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .phone-shell::before {
+      content: "";
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      z-index: 8;
+      width: 112px;
+      height: 24px;
+      transform: translateX(-50%);
+      border-radius: 0 0 18px 18px;
+      background: #111827;
+    }
+
+    .phone {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+      border-radius: 26px;
+      background: #f7f9fc;
+      isolation: isolate;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity .26s ease, transform .26s ease;
+    }
+
+    .screen.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .lockscreen {
+      padding: 52px 16px 22px;
+      color: #fff;
+      background:
+        linear-gradient(180deg, rgba(11, 18, 32, .14), rgba(11, 18, 32, .72)),
+        linear-gradient(135deg, #2d3342 0%, #6b5261 48%, #34525c 100%);
+    }
+
+    .lock-meta {
+      text-align: center;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, .28);
+    }
+
+    .lock-time {
+      font-size: clamp(56px, 15vw, 74px);
+      line-height: .95;
+      font-weight: 760;
+    }
+
+    .lock-date {
+      margin-top: 8px;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .notification {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 94px;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: left;
+      color: #182133;
+      background: rgba(255, 255, 255, .92);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .2);
+      backdrop-filter: blur(14px);
+      cursor: pointer;
+    }
+
+    .notification-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      color: #435066;
+      font-size: 12px;
+      font-weight: 760;
+    }
+
+    .from {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .avatar-dot {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffb0c5, #79c7f4 72%);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55);
+    }
+
+    .notification-title {
+      display: block;
+      margin-bottom: 7px;
+      color: #111827;
+      font-size: 16px;
+      font-weight: 850;
+      line-height: 1.25;
+    }
+
+    .mini-link {
+      display: grid;
+      grid-template-columns: 62px 1fr;
+      gap: 9px;
+      align-items: center;
+      border: 1px solid rgba(86, 105, 130, .16);
+      border-radius: 8px;
+      padding: 7px;
+      background: rgba(248, 250, 252, .84);
+    }
+
+    .mini-thumb,
+    .video-card-thumb {
+      position: relative;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, .16), rgba(0, 0, 0, .2)),
+        linear-gradient(135deg, #333b4f, #99515d 54%, #2f7f89);
+    }
+
+    .mini-thumb {
+      height: 42px;
+      border-radius: 6px;
+    }
+
+    .mini-thumb::after,
+    .video-card-thumb::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-42%, -50%);
+      width: 0;
+      height: 0;
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      border-left: 12px solid rgba(255, 255, 255, .94);
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .28));
+    }
+
+    .mini-link b {
+      display: block;
+      font-size: 13px;
+      line-height: 1.25;
+    }
+
+    .mini-link span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .hint-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 28px;
+      width: 118px;
+      height: 5px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .78);
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      padding: 38px 14px 12px;
+      background: linear-gradient(180deg, #f7fbff 0%, #f7f3f0 48%, #edf8f5 100%);
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: start;
+      min-height: 70px;
+      padding: 0 2px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    .topbar p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .meters {
+      width: 122px;
+      display: grid;
+      gap: 5px;
+    }
+
+    .meter {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      align-items: center;
+      gap: 6px;
+      color: #465466;
+      font-size: 11px;
+      font-weight: 720;
+    }
+
+    .track {
+      height: 7px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #dce5ee;
+    }
+
+    .fill {
+      width: var(--value);
+      height: 100%;
+      border-radius: inherit;
+      background: var(--fill, var(--blue));
+      transition: width .35s ease;
+    }
+
+    .scene {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      border: 1px solid rgba(122, 140, 163, .2);
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(15, 23, 42, .24)),
+        url("https://images.unsplash.com/photo-1497032628192-86f99bcd76bc?auto=format&fit=crop&w=900&q=80") center / cover;
+    }
+
+    .scene-chip {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      max-width: calc(100% - 24px);
+      gap: 7px;
+      border-radius: 999px;
+      padding: 7px 10px;
+      color: #243044;
+      background: rgba(255, 255, 255, .84);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(38, 48, 62, .12);
+      font-size: 12px;
+      font-weight: 780;
+    }
+
+    .standee-wrap {
+      position: absolute;
+      inset: auto 0 0;
+      z-index: 2;
+      height: 78%;
+      display: grid;
+      place-items: end center;
+      pointer-events: none;
+    }
+
+    .standee {
+      width: min(44%, 166px);
+      aspect-ratio: 1 / 1.58;
+      position: relative;
+      filter: drop-shadow(0 26px 28px rgba(13, 18, 27, .24));
+      transition: transform .3s ease;
+    }
+
+    .standee span,
+    .standee::before,
+    .standee::after {
+      content: "";
+      position: absolute;
+      display: block;
+    }
+
+    .hair {
+      left: 18%;
+      top: 4%;
+      width: 64%;
+      height: 39%;
+      border-radius: 48% 48% 42% 42%;
+      background: #2f3747;
+      box-shadow: inset 0 -16px 0 rgba(0, 0, 0, .11);
+    }
+
+    .hair::before,
+    .hair::after {
+      content: "";
+      position: absolute;
+      top: 34%;
+      width: 24%;
+      height: 70%;
+      border-radius: 999px;
+      background: #303848;
+    }
+
+    .hair::before {
+      left: -8%;
+      transform: rotate(10deg);
+    }
+
+    .hair::after {
+      right: -8%;
+      transform: rotate(-10deg);
+    }
+
+    .face {
+      left: 25%;
+      top: 15%;
+      width: 50%;
+      height: 31%;
+      border-radius: 46% 46% 50% 50%;
+      background: #ffd7c8;
+    }
+
+    .face::before,
+    .face::after {
+      content: "";
+      position: absolute;
+      top: 42%;
+      width: 8%;
+      height: 8%;
+      border-radius: 50%;
+      background: #263142;
+      transition: transform .25s ease;
+    }
+
+    .face::before { left: 27%; }
+    .face::after { right: 27%; }
+
+    .mouth {
+      left: 43%;
+      top: 62%;
+      width: 14%;
+      height: 7%;
+      border-bottom: 3px solid #ad6170;
+      border-radius: 0 0 999px 999px;
+    }
+
+    .blush {
+      left: 21%;
+      top: 55%;
+      width: 58%;
+      height: 9%;
+      opacity: 0;
+      transition: opacity .25s ease;
+    }
+
+    .blush::before,
+    .blush::after {
+      content: "";
+      position: absolute;
+      width: 22%;
+      height: 100%;
+      border-radius: 999px;
+      background: rgba(232, 87, 126, .28);
+    }
+
+    .blush::before { left: 0; }
+    .blush::after { right: 0; }
+
+    .body {
+      left: 26%;
+      top: 45%;
+      width: 48%;
+      height: 47%;
+      border-radius: 28% 28% 12% 12%;
+      background: linear-gradient(180deg, #f7faff 0 28%, #5798d8 29% 58%, #2e5a84 59%);
+    }
+
+    .dress {
+      left: 18%;
+      top: 64%;
+      width: 64%;
+      height: 31%;
+      border-radius: 52% 52% 12% 12%;
+      background: linear-gradient(180deg, #5798d8, #24496e);
+      clip-path: polygon(23% 0, 77% 0, 100% 100%, 0 100%);
+    }
+
+    .arm-left,
+    .arm-right {
+      top: 51%;
+      width: 13%;
+      height: 35%;
+      border-radius: 999px;
+      background: #ffd0bf;
+      transform-origin: 50% 8%;
+    }
+
+    .arm-left { left: 18%; transform: rotate(18deg); }
+    .arm-right { right: 18%; transform: rotate(-18deg); }
+
+    .standee.happy {
+      transform: translateY(-4px) rotate(1deg);
+    }
+
+    .standee.happy .face::before,
+    .standee.happy .face::after {
+      transform: scaleY(.35);
+    }
+
+    .standee.blushing {
+      transform: translateY(-7px) rotate(-1deg);
+    }
+
+    .standee.blushing .blush {
+      opacity: 1;
+    }
+
+    .video-card {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: 48px;
+      z-index: 4;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .64);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .94);
+      box-shadow: 0 16px 40px rgba(13, 18, 27, .2);
+    }
+
+    .video-card-thumb {
+      height: 112px;
+    }
+
+    .video-card-thumb::before {
+      content: "WORLD PREMIERE";
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      border-radius: 999px;
+      padding: 5px 8px;
+      color: #fff;
+      background: rgba(0, 0, 0, .34);
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .06em;
+    }
+
+    .video-info {
+      padding: 10px 11px 11px;
+    }
+
+    .video-info h2 {
+      margin: 0;
+      color: #172033;
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .video-info p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 720;
+    }
+
+    .dialogue {
+      margin-top: 10px;
+      border: 1px solid rgba(122, 140, 163, .24);
+      border-radius: 8px;
+      padding: 12px;
+      background: rgba(255, 255, 255, .94);
+      box-shadow: 0 10px 28px rgba(33, 44, 64, .1);
+    }
+
+    .speaker {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      color: #344154;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .speaker small {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .line {
+      min-height: 56px;
+      color: #162033;
+      font-size: 16px;
+      line-height: 1.45;
+      font-weight: 670;
+    }
+
+    .line strong { color: #c24163; }
+
+    .actions,
+    .choices {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .actions {
+      grid-template-columns: 1fr;
+    }
+
+    .choice {
+      min-height: 46px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid rgba(86, 105, 130, .22);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: left;
+      color: #1f2a3a;
+      background: #fff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 820;
+      cursor: pointer;
+    }
+
+    .choice b {
+      color: var(--rose);
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    .free-choice,
+    .composer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      border: 1px solid rgba(86, 105, 130, .22);
+      border-radius: 8px;
+      padding: 7px;
+      background: #fff;
+    }
+
+    .free-choice input,
+    .composer input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #172033;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 720;
+    }
+
+    .btn,
+    .send {
+      min-height: 38px;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 11px;
+      color: #fff;
+      background: #203047;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 850;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .result {
+      display: none;
+      margin-top: 10px;
+      border: 1px solid rgba(17, 163, 127, .24);
+      border-radius: 8px;
+      padding: 11px;
+      color: #1d5645;
+      background: #f3fbf7;
+    }
+
+    .result.show { display: block; }
+
+    .result h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .result p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      font-weight: 650;
+    }
+
+    .composer {
+      margin-top: 10px;
+      padding: 8px;
+    }
+
+    .panel {
+      border: 1px solid rgba(122, 140, 163, .24);
+      border-radius: 8px;
+      padding: 20px;
+      background: rgba(255, 255, 255, .78);
+      box-shadow: 0 14px 44px rgba(33, 44, 64, .1);
+      backdrop-filter: blur(12px);
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.16;
+    }
+
+    .panel > p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .route {
+      display: grid;
+      gap: 9px;
+      margin-top: 18px;
+    }
+
+    .route-step {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      border: 1px solid rgba(122, 140, 163, .18);
+      border-radius: 8px;
+      padding: 10px;
+      background: rgba(255, 255, 255, .62);
+    }
+
+    .route-step.active {
+      border-color: rgba(52, 120, 246, .46);
+      background: #f7fbff;
+    }
+
+    .route-num {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: #334155;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .route-step.active .route-num { background: var(--blue); }
+
+    .route-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 850;
+      line-height: 1.25;
+    }
+
+    .route-desc {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .debug {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      border: 1px solid rgba(122, 140, 163, .18);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 760;
+    }
+
+    .stat b {
+      display: block;
+      margin-top: 5px;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .reset { width: 100%; margin-top: 14px; }
+
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        width: min(100vw - 24px, 520px);
+        align-items: start;
+      }
+
+      .panel { order: -1; }
+    }
+
+    @media (max-width: 420px) {
+      .workspace { width: 100%; padding: 0; }
+      .phone-shell {
+        width: 100%;
+        height: 100vh;
+        padding: 0;
+        border-radius: 0;
+        aspect-ratio: auto;
+      }
+      .phone-shell::before,
+      .panel { display: none; }
+      .phone { border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="workspace">
+    <section class="phone-shell" aria-label="手机交互 Demo">
+      <div class="phone">
+        <section class="screen lockscreen active" data-screen="lock">
+          <div class="lock-meta">
+            <div class="lock-time">21:16</div>
+            <div class="lock-date">6月8日 周一</div>
+          </div>
+
+          <button class="notification" id="openNotification" type="button">
+            <span class="notification-head">
+              <span class="from"><span class="avatar-dot"></span>小夏</span>
+              <span>刚刚</span>
+            </span>
+            <span class="notification-title">你看这个了吗？</span>
+            <span class="mini-link">
+              <span class="mini-thumb"></span>
+              <span>
+                <b>【视频】战神新作发布会 12 分钟实机演示</b>
+                <span>游戏媒体 · 刚发</span>
+              </span>
+            </span>
+          </button>
+          <div class="hint-bar"></div>
+        </section>
+
+        <section class="screen app" data-screen="app">
+          <header class="topbar">
+            <div>
+              <h1>小夏</h1>
+              <p id="topStatus">关系第 5 天 · 她刚刷到一个视频</p>
+            </div>
+            <div class="meters">
+              <div class="meter">
+                <span>好感</span>
+                <div class="track"><div class="fill" id="affectionFill" style="--value: 44%; --fill: var(--rose);"></div></div>
+              </div>
+              <div class="meter">
+                <span>信任</span>
+                <div class="track"><div class="fill" id="trustFill" style="--value: 31%; --fill: var(--blue);"></div></div>
+              </div>
+            </div>
+          </header>
+
+          <div class="scene">
+            <div class="scene-chip" id="sceneChip">🎮 刚刷到视频</div>
+            <article class="video-card">
+              <div class="video-card-thumb"></div>
+              <div class="video-info">
+                <h2>战神新作发布会 12 分钟实机演示</h2>
+                <p>游戏媒体 · 小夏转发给你</p>
+              </div>
+            </article>
+            <div class="standee-wrap">
+              <div class="standee happy" id="standee" aria-hidden="true">
+                <span class="hair"></span>
+                <span class="face"><span class="mouth"></span><span class="blush"></span></span>
+                <span class="body"></span>
+                <span class="dress"></span>
+                <span class="arm-left"></span>
+                <span class="arm-right"></span>
+              </div>
+            </div>
+          </div>
+
+          <section class="dialogue" aria-live="polite">
+            <div class="speaker">
+              <span>小夏</span>
+              <small id="dialogueBadge">转发视频</small>
+            </div>
+            <div class="line" id="dialogueLine">你看这个了吗？我刚刚刷到的。</div>
+            <div class="actions" id="nextActions">
+              <button class="btn" id="nextLine" type="button">继续</button>
+            </div>
+            <div class="choices" id="choices" hidden>
+              <button class="choice" data-choice="same" type="button"><span>我也觉得怪，给我看看是哪段。</span><b>好感 +3</b></button>
+              <button class="choice" data-choice="memory" type="button"><span>你居然还记得我喜欢 3A？</span><b>好感 +4 · 信任 +2</b></button>
+              <div class="free-choice">
+                <input id="freeInput" type="text" value="其实我更在意战斗系统。" aria-label="自由输入回复" />
+                <button class="send" id="sendFree" type="button">发送</button>
+              </div>
+            </div>
+            <div class="result" id="result">
+              <h3 id="resultTitle">好感变化</h3>
+              <p id="resultText">她像是因为你接住了话题而开心了一点。</p>
+            </div>
+          </section>
+
+          <form class="composer" id="composer" hidden>
+            <input id="chatInput" type="text" placeholder="继续聊这个视频..." aria-label="继续聊天输入框" />
+            <button class="send" type="submit">发送</button>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <h2>兴趣共振路径 Demo</h2>
+      <p>这版改成 Galgame 单句推进：她像真人一样转发视频，台词里自然露出“我记得你喜欢 3A”，到节点再让用户选择。</p>
+      <div class="route">
+        <div class="route-step active" data-route="lock">
+          <div class="route-num">1</div>
+          <div>
+            <p class="route-title">锁屏转发</p>
+            <p class="route-desc">像微信一样收到她转来的视频链接。</p>
+          </div>
+        </div>
+        <div class="route-step" data-route="line1">
+          <div class="route-num">2</div>
+          <div>
+            <p class="route-title">视频卡出现</p>
+            <p class="route-desc">进入角色界面，只显示一句台词。</p>
+          </div>
+        </div>
+        <div class="route-step" data-route="line2">
+          <div class="route-num">3</div>
+          <div>
+            <p class="route-title">记忆自然暴露</p>
+            <p class="route-desc">“你上次不是说喜欢 3A 吗”说明她记得。</p>
+          </div>
+        </div>
+        <div class="route-step" data-route="choice">
+          <div class="route-num">4</div>
+          <div>
+            <p class="route-title">选择肢结算</p>
+            <p class="route-desc">接住她的话，好感/信任立刻变化。</p>
+          </div>
+        </div>
+        <div class="route-step" data-route="chat">
+          <div class="route-num">5</div>
+          <div>
+            <p class="route-title">自由聊天</p>
+            <p class="route-desc">剧情结束后，继续围绕视频聊。</p>
+          </div>
+        </div>
+      </div>
+      <div class="debug">
+        <div class="stat"><span>好感</span><b id="statAffection">44</b></div>
+        <div class="stat"><span>信任</span><b id="statTrust">31</b></div>
+        <div class="stat"><span>阶段</span><b id="statStage">1</b></div>
+      </div>
+      <button class="btn reset" id="resetDemo" type="button">重置 Demo</button>
+    </aside>
+  </main>
+
+  <script>
+    const state = {
+      affection: 44,
+      trust: 31,
+      lineIndex: 0
+    };
+
+    const lines = [
+      {
+        stage: "line1",
+        badge: "转发视频",
+        status: "关系第 5 天 · 她刚刷到一个视频",
+        scene: "🎮 刚刷到视频",
+        text: "你看这个了吗？我刚刚刷到的。"
+      },
+      {
+        stage: "line2",
+        badge: "她想到你",
+        status: "关系第 5 天 · 她想起你之前说过的话",
+        scene: "🎮 她想起你的兴趣",
+        text: "你上次不是说你挺喜欢 3A 动作游戏的吗？我刷到这个就想发给你。"
+      },
+      {
+        stage: "choice",
+        badge: "她的人设反应",
+        status: "关系第 5 天 · 她等你吐槽",
+        scene: "🎮 她开始认真吐槽",
+        text: "但我先说，那个女主建模我真的有点绷不住……他们到底在想什么啊。"
+      }
+    ];
+
+    const choiceCopy = {
+      same: {
+        affection: 3,
+        trust: 0,
+        title: "好感 +3",
+        response: "我就知道你会懂！等下，我给你标一下，我说的是 06:42 那段。",
+        result: "你接住了她的吐槽，她立刻开始把视频拆给你看。"
+      },
+      memory: {
+        affection: 4,
+        trust: 2,
+        title: "好感 +4 · 信任 +2",
+        response: "这有什么好惊讶的。你上次吐槽开放世界罐头的时候讲了快十分钟，我想忘都忘不掉。",
+        result: "她不是说“我记得你喜欢 3A”，而是记得一个很具体的聊天片段。"
+      },
+      free: {
+        affection: 3,
+        trust: 1,
+        title: "好感 +3 · 信任 +1",
+        response: "也对，你上次说过好看的演示不一定好玩。那我们先看战斗节奏。",
+        result: "自由输入让话题从她的吐槽转向你的关注点。"
+      }
+    };
+
+    const screens = [...document.querySelectorAll(".screen")];
+    const routeSteps = [...document.querySelectorAll(".route-step")];
+    const dialogueLine = document.getElementById("dialogueLine");
+    const dialogueBadge = document.getElementById("dialogueBadge");
+    const topStatus = document.getElementById("topStatus");
+    const sceneChip = document.getElementById("sceneChip");
+    const standee = document.getElementById("standee");
+    const choices = document.getElementById("choices");
+    const nextActions = document.getElementById("nextActions");
+    const nextLine = document.getElementById("nextLine");
+    const freeInput = document.getElementById("freeInput");
+    const result = document.getElementById("result");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultText = document.getElementById("resultText");
+    const composer = document.getElementById("composer");
+    const chatInput = document.getElementById("chatInput");
+    const affectionFill = document.getElementById("affectionFill");
+    const trustFill = document.getElementById("trustFill");
+    const statAffection = document.getElementById("statAffection");
+    const statTrust = document.getElementById("statTrust");
+    const statStage = document.getElementById("statStage");
+
+    const routeIndex = {
+      lock: 1,
+      line1: 2,
+      line2: 3,
+      choice: 4,
+      chat: 5
+    };
+
+    function setScreen(name) {
+      screens.forEach(screen => {
+        screen.classList.toggle("active", screen.dataset.screen === name);
+      });
+    }
+
+    function setRoute(stage) {
+      routeSteps.forEach(step => {
+        step.classList.toggle("active", step.dataset.route === stage);
+      });
+      statStage.textContent = routeIndex[stage] || 1;
+    }
+
+    function setMeters() {
+      affectionFill.style.setProperty("--value", `${state.affection}%`);
+      trustFill.style.setProperty("--value", `${state.trust}%`);
+      statAffection.textContent = state.affection;
+      statTrust.textContent = state.trust;
+    }
+
+    function renderLine() {
+      const current = lines[state.lineIndex];
+      dialogueBadge.textContent = current.badge;
+      dialogueLine.textContent = current.text;
+      topStatus.textContent = current.status;
+      sceneChip.textContent = current.scene;
+      setRoute(current.stage);
+      choices.hidden = current.stage !== "choice";
+      nextActions.hidden = current.stage === "choice";
+      if (current.stage === "choice") {
+        standee.className = "standee blushing";
+      } else {
+        standee.className = "standee happy";
+      }
+    }
+
+    function openDemo() {
+      setScreen("app");
+      state.lineIndex = 0;
+      renderLine();
+    }
+
+    function advanceLine() {
+      if (state.lineIndex < lines.length - 1) {
+        state.lineIndex += 1;
+        renderLine();
+      }
+    }
+
+    function choose(key, freeText = "") {
+      const copy = choiceCopy[key];
+      if (!copy) return;
+
+      state.affection = Math.min(100, state.affection + copy.affection);
+      state.trust = Math.min(100, state.trust + copy.trust);
+      setMeters();
+      setRoute("chat");
+      choices.hidden = true;
+      nextActions.hidden = true;
+      composer.hidden = false;
+      standee.className = "standee blushing";
+      dialogueBadge.textContent = "选择后";
+      dialogueLine.textContent = key === "free" && freeText.trim()
+        ? `你说：“${freeText.trim()}” 她想了想。${copy.response}`
+        : copy.response;
+      resultTitle.textContent = copy.title;
+      resultText.textContent = copy.result;
+      result.classList.add("show");
+      topStatus.textContent = "关系第 5 天 · 进入自由聊天";
+      sceneChip.textContent = "🎮 继续聊这个视频";
+      chatInput.focus();
+    }
+
+    function resetDemo() {
+      state.affection = 44;
+      state.trust = 31;
+      state.lineIndex = 0;
+      setMeters();
+      setScreen("lock");
+      setRoute("lock");
+      result.classList.remove("show");
+      composer.hidden = true;
+      choices.hidden = true;
+      nextActions.hidden = false;
+      dialogueBadge.textContent = "转发视频";
+      dialogueLine.textContent = "你看这个了吗？我刚刚刷到的。";
+      topStatus.textContent = "关系第 5 天 · 她刚刷到一个视频";
+      sceneChip.textContent = "🎮 刚刷到视频";
+      standee.className = "standee happy";
+    }
+
+    document.getElementById("openNotification").addEventListener("click", openDemo);
+    nextLine.addEventListener("click", advanceLine);
+    document.querySelectorAll("[data-choice]").forEach(button => {
+      button.addEventListener("click", () => choose(button.dataset.choice));
+    });
+    document.getElementById("sendFree").addEventListener("click", () => choose("free", freeInput.value));
+    composer.addEventListener("submit", event => {
+      event.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+      dialogueBadge.textContent = "自由聊天";
+      dialogueLine.textContent = `你说：“${text}” 她认真看完了，像是准备继续跟你吵这个视频。`;
+      chatInput.value = "";
+    });
+    document.getElementById("resetDemo").addEventListener("click", resetDemo);
+
+    setMeters();
+  </script>
+</body>
+</html>

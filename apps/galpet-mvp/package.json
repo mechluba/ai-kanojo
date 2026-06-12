@@ -1,0 +1,51 @@
+{
+  "name": "galpet-mvp",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:smoke": "npm run test:smoke:deepseek && npm run test:smoke:tts && npm run test:smoke:live2d",
+    "test:smoke:local": "node scripts/runRealSmoke.mjs",
+    "test:smoke:report": "node scripts/verifyRealSmokeReport.mjs",
+    "test:smoke:status": "node scripts/realSmokeStatus.mjs",
+    "test:smoke:deepseek": "vitest run tests/integration/deepseekSmoke.test.ts",
+    "test:smoke:tts": "vitest run tests/integration/ttsSmoke.test.ts",
+    "test:smoke:live2d": "vitest run --browser=chromium --browser.provider=playwright --browser.headless tests/integration/live2dSmoke.test.ts",
+    "test:watch": "vitest",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "dexie": "^4.4.3",
+    "pixi-live2d-display": "^0.5.0-beta",
+    "pixi.js": "^7.4.3",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^24.12.3",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "@vitest/browser-playwright": "^4.1.8",
+    "eslint": "^10.3.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "fake-indexeddb": "^6.2.5",
+    "globals": "^17.6.0",
+    "jsdom": "^29.1.1",
+    "playwright": "^1.60.0",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.59.2",
+    "vite": "^8.0.12",
+    "vitest": "^4.1.8"
+  }
+}

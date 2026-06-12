@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Galpet UI Concepts</title>
+  <style>
+    :root {
+      --ink: #1d1b20;
+      --muted: #6b6674;
+      --line: rgba(32, 28, 40, 0.12);
+      --paper: #f7f4ee;
+      --rose: #e9697b;
+      --teal: #2f9c95;
+      --gold: #d69b38;
+      --green: #6a9f5b;
+      --plum: #6e4e7c;
+      --blue: #4c7faa;
+      font-family: Inter, "SF Pro Display", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(232, 105, 123, 0.16), transparent 30%),
+        radial-gradient(circle at 88% 12%, rgba(47, 156, 149, 0.14), transparent 28%),
+        linear-gradient(135deg, #fbfaf7 0%, #ece7df 48%, #f5f1e9 100%);
+    }
+
+    .board {
+      width: 1680px;
+      margin: 0 auto;
+      padding: 36px 38px 48px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 26px;
+      border-bottom: 1px solid rgba(29, 27, 32, 0.14);
+      padding-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 38px;
+      letter-spacing: 0;
+      font-weight: 780;
+    }
+
+    .subtitle {
+      margin: 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .tagline {
+      text-align: right;
+      color: #4a4552;
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .section {
+      margin-top: 28px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 4px 12px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+
+    .section-note {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .concept-card {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(30, 28, 34, 0.12);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 18px 50px rgba(40, 34, 28, 0.08);
+    }
+
+    .concept-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      color: #4d4854;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .concept-label span:last-child {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .phone {
+      width: 318px;
+      height: 642px;
+      margin: 0 auto;
+      padding: 12px;
+      border-radius: 36px;
+      background: #16151b;
+      box-shadow: 0 18px 42px rgba(17, 15, 20, 0.28);
+    }
+
+    .screen {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      border-radius: 27px;
+      background: #faf7f1;
+    }
+
+    .status {
+      position: absolute;
+      top: 13px;
+      left: 20px;
+      right: 20px;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      color: rgba(28, 25, 31, 0.78);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .room-top {
+      position: absolute;
+      z-index: 3;
+      top: 46px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 28px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      color: #514b58;
+      font-size: 11px;
+      font-weight: 700;
+      backdrop-filter: blur(12px);
+    }
+
+    .small-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--rose);
+    }
+
+    .character {
+      position: absolute;
+      z-index: 2;
+      left: 50%;
+      bottom: 132px;
+      width: 142px;
+      height: 292px;
+      transform: translateX(-50%);
+    }
+
+    .character::before {
+      content: "";
+      position: absolute;
+      left: 33px;
+      top: 0;
+      width: 78px;
+      height: 88px;
+      border-radius: 42px 42px 38px 38px;
+      background:
+        radial-gradient(circle at 50% 56%, #ffd6c7 0 26px, transparent 27px),
+        linear-gradient(145deg, #4a304c, #1f2135);
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.14);
+    }
+
+    .character::after {
+      content: "";
+      position: absolute;
+      left: 18px;
+      top: 82px;
+      width: 110px;
+      height: 190px;
+      border-radius: 56px 56px 28px 28px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.28) 22%, transparent 23%),
+        linear-gradient(145deg, #ffffff, #e86e84 54%, #8f4f75);
+      box-shadow: 0 22px 28px rgba(63, 36, 56, 0.2);
+    }
+
+    .character.alt::before {
+      background:
+        radial-gradient(circle at 50% 56%, #ffd8bd 0 26px, transparent 27px),
+        linear-gradient(145deg, #6a4a2f, #2d2230);
+    }
+
+    .character.alt::after {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.24) 23%, transparent 24%),
+        linear-gradient(145deg, #f7efe6, #4c9b91 54%, #2f6877);
+    }
+
+    .character.noir::before {
+      background:
+        radial-gradient(circle at 50% 56%, #f5c8b6 0 26px, transparent 27px),
+        linear-gradient(145deg, #28283a, #10111d);
+    }
+
+    .character.noir::after {
+      background:
+        linear-gradient(180deg, rgba(237, 233, 227, 0.76), rgba(237, 233, 227, 0.2) 24%, transparent 25%),
+        linear-gradient(145deg, #d6c9ba, #5f5c74 48%, #2a2936);
+    }
+
+    .dialog {
+      position: absolute;
+      z-index: 4;
+      left: 17px;
+      right: 17px;
+      bottom: 80px;
+      padding: 14px 15px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 14px 28px rgba(49, 34, 42, 0.12);
+      backdrop-filter: blur(15px);
+    }
+
+    .speaker {
+      margin-bottom: 7px;
+      color: var(--rose);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .dialog-text {
+      color: #2c2730;
+      font-size: 15px;
+      line-height: 1.45;
+      font-weight: 680;
+    }
+
+    .bottom-nav {
+      position: absolute;
+      z-index: 6;
+      left: 16px;
+      right: 16px;
+      bottom: 15px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .nav-item {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #595260;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 8px 18px rgba(26, 22, 29, 0.08);
+    }
+
+    .nav-item.active {
+      background: #2c2930;
+      color: #fff;
+    }
+
+    .warm-room {
+      background:
+        linear-gradient(180deg, rgba(255, 221, 161, 0.88), rgba(255, 246, 230, 0.7) 42%, rgba(248, 213, 196, 0.92)),
+        radial-gradient(circle at 84% 20%, rgba(255, 255, 255, 0.72), transparent 24%);
+    }
+
+    .warm-room .screen-window,
+    .night-room .screen-window,
+    .clean-room .screen-window {
+      position: absolute;
+      top: 92px;
+      left: 28px;
+      right: 28px;
+      height: 170px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.08)),
+        linear-gradient(135deg, rgba(87, 151, 168, 0.55), rgba(245, 182, 129, 0.54));
+    }
+
+    .desk {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 128px;
+      height: 60px;
+      border-radius: 18px;
+      background: rgba(116, 71, 60, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+    }
+
+    .clean-room {
+      background:
+        linear-gradient(180deg, #eaf4f0 0%, #f8fbf9 42%, #e7eee9 100%);
+    }
+
+    .clean-room .screen-window {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.18)),
+        linear-gradient(135deg, rgba(102, 172, 166, 0.5), rgba(229, 203, 127, 0.38));
+    }
+
+    .feed-card {
+      position: absolute;
+      z-index: 3;
+      left: 20px;
+      right: 20px;
+      bottom: 195px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 14px 28px rgba(29, 80, 76, 0.12);
+    }
+
+    .feed-title {
+      color: #317d78;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .feed-line {
+      color: #2c3331;
+      font-size: 13px;
+      line-height: 1.42;
+      font-weight: 700;
+    }
+
+    .night-room {
+      color: #f6efe8;
+      background:
+        radial-gradient(circle at 70% 20%, rgba(239, 196, 108, 0.22), transparent 24%),
+        linear-gradient(180deg, #20202b 0%, #303047 42%, #171820 100%);
+    }
+
+    .night-room .status,
+    .night-room .room-top {
+      color: rgba(250, 245, 239, 0.84);
+    }
+
+    .night-room .screen-window {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02)),
+        linear-gradient(135deg, rgba(49, 79, 114, 0.75), rgba(117, 87, 103, 0.5));
+    }
+
+    .night-room .dialog {
+      background: rgba(25, 25, 34, 0.78);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .night-room .dialog-text { color: #f5eee7; }
+    .night-room .speaker { color: #f1b36a; }
+
+    .landscape {
+      width: 478px;
+      height: 276px;
+      border-radius: 22px;
+      background: #17161b;
+      padding: 9px;
+      box-shadow: 0 18px 42px rgba(17, 15, 20, 0.24);
+    }
+
+    .wide-screen {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      background: #f7efe9;
+    }
+
+    .wide-character {
+      position: absolute;
+      right: 38px;
+      bottom: 58px;
+      width: 128px;
+      height: 190px;
+    }
+
+    .wide-character::before {
+      content: "";
+      position: absolute;
+      left: 28px;
+      top: 0;
+      width: 72px;
+      height: 78px;
+      border-radius: 38px 38px 30px 30px;
+      background:
+        radial-gradient(circle at 50% 58%, #ffd6c7 0 23px, transparent 24px),
+        linear-gradient(145deg, #2c2536, #7a4756);
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.14);
+    }
+
+    .wide-character::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      top: 75px;
+      width: 106px;
+      height: 118px;
+      border-radius: 48px 48px 18px 18px;
+      background: linear-gradient(145deg, #fff7ec, #de6a79 50%, #7e597e);
+      box-shadow: 0 24px 24px rgba(79, 41, 58, 0.18);
+    }
+
+    .scene-a {
+      background:
+        linear-gradient(180deg, rgba(255, 238, 214, 0.88), rgba(241, 187, 151, 0.85)),
+        linear-gradient(135deg, #6a9f9a, #f0bf7f);
+    }
+
+    .scene-b {
+      background:
+        linear-gradient(180deg, rgba(233, 244, 241, 0.96), rgba(247, 247, 239, 0.9)),
+        linear-gradient(135deg, #7fb7b0, #e2b553);
+    }
+
+    .scene-c {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(225, 151, 93, 0.24), transparent 26%),
+        linear-gradient(135deg, #22242f, #4d4050 54%, #171820);
+    }
+
+    .event-chip {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #584f5b;
+      font-size: 11px;
+      font-weight: 800;
+      backdrop-filter: blur(12px);
+    }
+
+    .world-card {
+      position: absolute;
+      top: 58px;
+      left: 20px;
+      width: 190px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.64);
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(12px);
+    }
+
+    .world-card b {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: #2f7771;
+    }
+
+    .world-card p {
+      margin: 0;
+      color: #3b3840;
+      font-size: 12px;
+      line-height: 1.44;
+      font-weight: 650;
+    }
+
+    .vn-box {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 16px;
+      min-height: 76px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.76);
+      box-shadow: 0 16px 28px rgba(41, 26, 34, 0.16);
+      backdrop-filter: blur(16px);
+    }
+
+    .vn-name {
+      color: var(--rose);
+      font-size: 11px;
+      font-weight: 850;
+      margin-bottom: 5px;
+    }
+
+    .vn-line {
+      font-size: 14px;
+      line-height: 1.42;
+      font-weight: 720;
+    }
+
+    .choices {
+      position: absolute;
+      top: 56px;
+      left: 222px;
+      right: 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .choice {
+      min-height: 34px;
+      border-radius: 12px;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.78);
+      color: #34313a;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 10px 20px rgba(41, 26, 34, 0.1);
+      font-size: 11px;
+      line-height: 1.34;
+      font-weight: 780;
+    }
+
+    .scene-c .event-chip,
+    .scene-c .world-card,
+    .scene-c .vn-box,
+    .scene-c .choice {
+      background: rgba(27, 27, 37, 0.78);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #f8eee4;
+    }
+
+    .scene-c .world-card p,
+    .scene-c .vn-line { color: #f8eee4; }
+    .scene-c .world-card b,
+    .scene-c .vn-name { color: #f3b36c; }
+
+    .widget-stage {
+      height: 642px;
+      border-radius: 30px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(160deg, #f5f1ea, #e4eee9);
+      border: 1px solid rgba(30, 28, 34, 0.12);
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .app-icon {
+      height: 52px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 10px 20px rgba(42, 43, 38, 0.08);
+    }
+
+    .widget {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 20px 38px rgba(42, 43, 38, 0.13);
+      backdrop-filter: blur(18px);
+    }
+
+    .widget.large {
+      height: 190px;
+      padding: 16px;
+      margin-top: 36px;
+    }
+
+    .widget.medium {
+      height: 150px;
+      padding: 14px;
+      margin-top: 22px;
+    }
+
+    .widget.small {
+      width: 132px;
+      height: 132px;
+      padding: 13px;
+    }
+
+    .mini-avatar {
+      position: absolute;
+      right: 14px;
+      bottom: 6px;
+      width: 82px;
+      height: 122px;
+    }
+
+    .mini-avatar::before {
+      content: "";
+      position: absolute;
+      left: 21px;
+      top: 0;
+      width: 44px;
+      height: 52px;
+      border-radius: 24px 24px 20px 20px;
+      background:
+        radial-gradient(circle at 50% 58%, #ffd8c4 0 15px, transparent 16px),
+        linear-gradient(145deg, #2d2537, #7e4a62);
+    }
+
+    .mini-avatar::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 48px;
+      width: 66px;
+      height: 78px;
+      border-radius: 30px 30px 12px 12px;
+      background: linear-gradient(145deg, #fff3e9, #e87182 54%, #755979);
+    }
+
+    .widget-title {
+      color: #6c4b5a;
+      font-size: 12px;
+      font-weight: 850;
+      margin-bottom: 8px;
+    }
+
+    .widget-copy {
+      position: relative;
+      z-index: 2;
+      max-width: 250px;
+      color: #2f2b33;
+      font-size: 17px;
+      line-height: 1.36;
+      font-weight: 800;
+    }
+
+    .widget-meta {
+      position: absolute;
+      left: 16px;
+      bottom: 15px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .lock {
+      background:
+        radial-gradient(circle at 65% 18%, rgba(227, 161, 91, 0.3), transparent 22%),
+        linear-gradient(180deg, #222530, #5a5360 58%, #23242c);
+      color: #f7efe6;
+    }
+
+    .lock-clock {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 58px;
+      font-weight: 760;
+      letter-spacing: 0;
+    }
+
+    .live-activity {
+      position: absolute;
+      top: 132px;
+      left: 24px;
+      right: 24px;
+      min-height: 112px;
+      border-radius: 28px;
+      padding: 18px;
+      background: rgba(22, 22, 28, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 22px 40px rgba(0, 0, 0, 0.26);
+    }
+
+    .activity-title {
+      color: #f5b770;
+      font-size: 12px;
+      font-weight: 850;
+      margin-bottom: 9px;
+    }
+
+    .activity-copy {
+      color: #f7efe6;
+      font-size: 16px;
+      line-height: 1.42;
+      font-weight: 780;
+    }
+
+    .activity-bar {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 14px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .activity-bar::after {
+      content: "";
+      display: block;
+      width: 64%;
+      height: 100%;
+      border-radius: 999px;
+      background: #f5b770;
+    }
+
+    .float-stage {
+      background:
+        linear-gradient(180deg, #e8f2ef, #f5f2e9),
+        radial-gradient(circle at 30% 20%, rgba(80, 150, 144, 0.2), transparent 26%);
+    }
+
+    .floating-pet {
+      position: absolute;
+      right: 26px;
+      bottom: 86px;
+      width: 134px;
+      height: 210px;
+      border-radius: 34px;
+      background: rgba(255, 255, 255, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.64);
+      box-shadow: 0 22px 42px rgba(44, 76, 74, 0.18);
+    }
+
+    .float-bubble {
+      position: absolute;
+      left: 24px;
+      right: 132px;
+      bottom: 190px;
+      padding: 14px;
+      border-radius: 18px 18px 6px 18px;
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: 0 18px 30px rgba(44, 76, 74, 0.14);
+      font-size: 16px;
+      line-height: 1.45;
+      font-weight: 800;
+    }
+
+    .float-controls {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .float-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 42px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #3f4745;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .caption {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <main class="board">
+    <header class="hero">
+      <div>
+        <h1>Galpet 产品界面概念板</h1>
+        <p class="subtitle">三种产品形态，每种三版：日常主界面、关系高光事件、手机外部存在感。核心体验是“世界先经过她，再来到你”。</p>
+      </div>
+      <div class="tagline">她不是等你输入。<br>她会把今天看到的世界带回来讲给你听。</div>
+    </header>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>界面一：竖屏“她的房间”</h2>
+        <div class="section-note">主入口，单手可用，承担日常陪伴和“她的一天”。</div>
+      </div>
+      <div class="grid">
+        <article class="concept-card">
+          <div class="concept-label"><span>A. 温暖生活版</span><span>日常回访</span></div>
+          <div class="phone">
+            <div class="screen warm-room">
+              <div class="status"><span>19:42</span><span>熟悉中</span></div>
+              <div class="room-top">
+                <div class="pill"><span class="small-dot"></span> 今天有点开心</div>
+                <div class="pill">回忆 12</div>
+              </div>
+              <div class="screen-window"></div>
+              <div class="desk"></div>
+              <div class="character"></div>
+              <div class="dialog">
+                <div class="speaker">凛</div>
+                <div class="dialog-text">你来得正好。我今天看到一件事，本来想忍住不说的。</div>
+              </div>
+              <div class="bottom-nav">
+                <div class="nav-item active">房间</div>
+                <div class="nav-item">事件</div>
+                <div class="nav-item">回忆</div>
+                <div class="nav-item">关系</div>
+              </div>
+            </div>
+          </div>
+          <p class="caption">更像“打开门看到她”，适合第一眼打动用户。生活感强，Galgame 味道温和。</p>
+        </article>
+
+        <article class="concept-card">
+          <div class="concept-label"><span>B. 生活流清爽版</span><span>她的一天</span></div>
+          <div class="phone">
+            <div class="screen clean-room">
+              <div class="status"><span>15:18</span><span>今日经历 3</span></div>
+              <div class="room-top">
+                <div class="pill"><span class="small-dot" style="background:#2f9c95"></span> 想跟你说</div>
+                <div class="pill">小组件已同步</div>
+              </div>
+              <div class="screen-window"></div>
+              <div class="feed-card">
+                <div class="feed-title">她今天看到了</div>
+                <div class="feed-line">你提过的那款游戏更新了预告。她看完以后有点得意，像是抓到了一个能跟你聊天的理由。</div>
+              </div>
+              <div class="character alt"></div>
+              <div class="dialog">
+                <div class="speaker" style="color:#2f9c95">凛</div>
+                <div class="dialog-text">我才不是特地去看的。只是刚好刷到了而已。</div>
+              </div>
+              <div class="bottom-nav">
+                <div class="nav-item active">今日</div>
+                <div class="nav-item">聊天</div>
+                <div class="nav-item">回忆</div>
+                <div class="nav-item">衣柜</div>
+              </div>
+            </div>
+          </div>
+          <p class="caption">突出“她的一天”，把互联网素材变成角色日记，适合强调产品差异化。</p>
+        </article>
+
+        <article class="concept-card">
+          <div class="concept-label"><span>C. 夜间情绪版</span><span>关系前戏</span></div>
+          <div class="phone">
+            <div class="screen night-room">
+              <div class="status"><span>23:12</span><span>有点不安</span></div>
+              <div class="room-top">
+                <div class="pill" style="background:rgba(27,27,37,.62);border-color:rgba(255,255,255,.16)"><span class="small-dot" style="background:#f1b36a"></span> 今日主事件</div>
+                <div class="pill" style="background:rgba(27,27,37,.62);border-color:rgba(255,255,255,.16)">可进入剧场</div>
+              </div>
+              <div class="screen-window"></div>
+              <div class="desk" style="background:rgba(255,255,255,.08)"></div>
+              <div class="character noir"></div>
+              <div class="dialog">
+                <div class="speaker">凛</div>
+                <div class="dialog-text">今天那个 AI 翻车新闻……你会不会也觉得，我只是在装懂你？</div>
+              </div>
+              <div class="bottom-nav">
+                <div class="nav-item active">事件</div>
+                <div class="nav-item">安慰</div>
+                <div class="nav-item">回忆</div>
+                <div class="nav-item">稍后</div>
+              </div>
+            </div>
+          </div>
+          <p class="caption">情绪更强，适合从“她的一天”自然进入关系事件和选择肢。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>界面二：横屏 Galgame 事件</h2>
+        <div class="section-note">高光时刻，不做日常入口，用来承载选择肢和关系变化。</div>
+      </div>
+      <div class="grid">
+        <article class="concept-card">
+          <div class="concept-label"><span>A. 经典剧场版</span><span>选择肢</span></div>
+          <div class="landscape">
+            <div class="wide-screen scene-a">
+              <div class="event-chip">今日事件：她第一次问自己是不是真实的</div>
+              <div class="wide-character"></div>
+              <div class="vn-box">
+                <div class="vn-name">凛</div>
+                <div class="vn-line">“如果我有时候只是程序在装懂你，你还会继续跟我说话吗？”</div>
+              </div>
+            </div>
+          </div>
+          <p class="caption">最像传统 Galgame，情绪集中，适合关系升级、吵架、和好、纪念日。</p>
+        </article>
+
+        <article class="concept-card">
+          <div class="concept-label"><span>B. 世界事件版</span><span>角色反应</span></div>
+          <div class="landscape">
+            <div class="wide-screen scene-b">
+              <div class="event-chip">世界先经过她，再来到你</div>
+              <div class="world-card">
+                <b>她今天看到</b>
+                <p>一个 AI 产品因为“假装理解用户”被骂上热搜。</p>
+              </div>
+              <div class="choices">
+                <div class="choice">A. “不会。你至少会认真记住我说过的话。”</div>
+                <div class="choice">B. “有时候会，但我还是想继续了解你。”</div>
+                <div class="choice">C. “你想太多了，这不重要。”</div>
+              </div>
+              <div class="vn-box">
+                <div class="vn-name">凛</div>
+                <div class="vn-line">“我本来只是随便看，结果越看越在意。”</div>
+              </div>
+            </div>
+          </div>
+          <p class="caption">把“她的一天”显式接进 Galgame，投资人和团队最容易理解产品创新点。</p>
+        </article>
+
+        <article class="concept-card">
+          <div class="concept-label"><span>C. 夜间 CG 版</span><span>高情绪</span></div>
+          <div class="landscape">
+            <div class="wide-screen scene-c">
+              <div class="event-chip">关系事件：信任试探</div>
+              <div class="world-card">
+                <b>今日情绪</b>
+                <p>不安。她把互联网里的争吵，联想到自己和你的关系。</p>
+              </div>
+              <div class="wide-character" style="right:48px;opacity:.92"></div>
+              <div class="choices" style="top:68px">
+                <div class="choice">认真回答她</div>
+                <div class="choice">把话题轻轻岔开</div>
+                <div class="choice">沉默一会儿</div>
+              </div>
+              <div class="vn-box">
+                <div class="vn-name">凛</div>
+                <div class="vn-line">“你不用马上回答。我只是……突然有点害怕。”</div>
+              </div>
+            </div>
+          </div>
+          <p class="caption">适合做付费级或高留存事件，但不应频繁出现，避免日常压力过重。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>界面三：桌面小组件 / 锁屏 / 浮窗</h2>
+        <div class="section-note">她伸到手机桌面上的一只手，负责轻提醒和回访入口。</div>
+      </div>
+      <div class="grid">
+        <article class="concept-card">
+          <div class="concept-label"><span>A. 桌面大组件</span><span>今日想说</span></div>
+          <div class="widget-stage">
+            <div class="status"><span>主屏幕</span><span>晴 24°</span></div>
+            <div class="widget large">
+              <div class="widget-title">凛今天想跟你说</div>
+              <div class="widget-copy">“你关注的那个作者更新了。我看完以后有点想听你怎么吐槽。”</div>
+              <div class="widget-meta">点一下进入今日事件</div>
+              <div class="mini-avatar"></div>
+            </div>
+            <div class="home-grid">
+              <div class="app-icon"></div><div class="app-icon"></div><div class="app-icon"></div><div class="app-icon"></div>
+              <div class="app-icon"></div><div class="app-icon"></div><div class="app-icon"></div><div class="app-icon"></div>
+              <div class="app-icon"></div><div class="app-icon"></div><div class="app-icon"></div><div class="app-icon"></div>
+            </div>
+          </div>
+          <p class="caption">iOS/Android 都能理解的主屏入口。重点是“她找你”，不是信息卡片。</p>
+        </article>
+
+        <article class="concept-card">
+          <div class="concept-label"><span>B. 锁屏 Live Activity</span><span>约定陪伴</span></div>
+          <div class="widget-stage lock">
+            <div class="lock-clock">23:12</div>
+            <div class="live-activity">
+              <div class="activity-title">睡前约定进行中</div>
+              <div class="activity-copy">“你说今晚要早点睡。现在我先不催你，再给你 8 分钟。”</div>
+              <div class="activity-bar"></div>
+            </div>
+            <div class="widget medium" style="position:absolute;left:24px;right:24px;bottom:40px;background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.18)">
+              <div class="widget-title" style="color:#f5b770">今日回忆</div>
+              <div class="widget-copy" style="color:#f7efe6;font-size:15px;max-width:270px">她因为一条新闻问你：“我是不是也不真实？”</div>
+            </div>
+          </div>
+          <p class="caption">更 LovePlus。把闹钟、睡前、专注做成角色约定，而不是系统工具。</p>
+        </article>
+
+        <article class="concept-card">
+          <div class="concept-label"><span>C. Android 浮窗感</span><span>桌宠存在</span></div>
+          <div class="widget-stage float-stage">
+            <div class="status"><span>桌面</span><span>浮窗已开启</span></div>
+            <div class="home-grid">
+              <div class="app-icon"></div><div class="app-icon"></div><div class="app-icon"></div><div class="app-icon"></div>
+              <div class="app-icon"></div><div class="app-icon"></div><div class="app-icon"></div><div class="app-icon"></div>
+            </div>
+            <div class="float-bubble">“我刚刚看到一个很离谱的东西，要听吗？”</div>
+            <div class="floating-pet">
+              <div class="mini-avatar" style="right:24px;bottom:36px;transform:scale(1.18)"></div>
+            </div>
+            <div class="float-controls">
+              <div class="float-button">听她说</div>
+              <div class="float-button">先收起</div>
+              <div class="float-button">稍后提醒</div>
+            </div>
+          </div>
+          <p class="caption">Android 可以更接近桌宠。适合做差异化，但权限和打扰控制要谨慎。</p>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

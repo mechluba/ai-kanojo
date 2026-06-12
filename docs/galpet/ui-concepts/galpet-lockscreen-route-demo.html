@@ -1,0 +1,1584 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>她真的去了 - 锁屏触发 Demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18202a;
+      --muted: #697386;
+      --line: #d7dee8;
+      --panel: #ffffff;
+      --soft: #f4f7fb;
+      --blue: #3b82f6;
+      --green: #10a879;
+      --rose: #e8577e;
+      --gold: #c98919;
+      --violet: #8b5cf6;
+      --shadow: 0 18px 60px rgba(25, 34, 50, .16);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(59, 130, 246, .14), transparent 28%),
+        radial-gradient(circle at 84% 12%, rgba(232, 87, 126, .12), transparent 30%),
+        linear-gradient(135deg, #edf3f9 0%, #f7f4ef 48%, #eef7f4 100%);
+      color: var(--ink);
+    }
+
+    .workspace {
+      width: min(1160px, calc(100vw - 32px));
+      min-height: 100vh;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(280px, 1fr);
+      gap: 28px;
+      align-items: center;
+      padding: 28px 0;
+    }
+
+    .phone-shell {
+      width: min(100%, 420px);
+      aspect-ratio: 390 / 812;
+      margin: 0 auto;
+      border-radius: 34px;
+      padding: 12px;
+      background: #111827;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .phone-shell::before {
+      content: "";
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      width: 112px;
+      height: 24px;
+      transform: translateX(-50%);
+      border-radius: 0 0 18px 18px;
+      background: #111827;
+      z-index: 8;
+    }
+
+    .phone {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+      border-radius: 26px;
+      background: #f7f9fc;
+      isolation: isolate;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .28s ease, transform .28s ease;
+      pointer-events: none;
+    }
+
+    .screen.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .lockscreen {
+      padding: 52px 18px 22px;
+      color: #fff;
+      background:
+        linear-gradient(180deg, rgba(15, 23, 42, .1), rgba(15, 23, 42, .64)),
+        url("https://images.unsplash.com/photo-1497032628192-86f99bcd76bc?auto=format&fit=crop&w=900&q=80") center / cover;
+    }
+
+    .lock-meta {
+      text-align: center;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, .34);
+    }
+
+    .lock-time {
+      font-size: clamp(56px, 15vw, 74px);
+      line-height: .95;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .lock-date {
+      margin-top: 8px;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .notification {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 104px;
+      min-height: 92px;
+      border: 0;
+      border-radius: 8px;
+      padding: 13px 13px 14px;
+      color: #162033;
+      text-align: left;
+      background: rgba(255, 255, 255, .9);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .18);
+      backdrop-filter: blur(14px);
+      cursor: pointer;
+    }
+
+    .notification:active {
+      transform: translateY(1px);
+    }
+
+    .notification-head,
+    .notification-copy {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notification-head {
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 750;
+      color: #435066;
+      margin-bottom: 7px;
+    }
+
+    .notification-name {
+      display: inline-flex;
+      align-items: center;
+      min-width: 0;
+      gap: 7px;
+    }
+
+    .app-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f7a6bd, #73c6f2 70%);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55);
+      flex: none;
+    }
+
+    .notification-title {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      color: #111827;
+      line-height: 1.2;
+      margin-bottom: 5px;
+    }
+
+    .notification-body {
+      display: block;
+      font-size: 14px;
+      line-height: 1.35;
+      color: #314052;
+    }
+
+    .hint-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 28px;
+      width: 118px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .78);
+      transform: translateX(-50%);
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      padding: 38px 14px 12px;
+      background:
+        linear-gradient(180deg, #f7fbff 0%, #f6f3ef 48%, #eef7f6 100%);
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: start;
+      gap: 10px;
+      height: 72px;
+      padding: 0 2px;
+    }
+
+    .top-title {
+      min-width: 0;
+    }
+
+    .top-title h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .top-title p {
+      margin: 5px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-side {
+      display: grid;
+      gap: 5px;
+      justify-items: end;
+    }
+
+    .qq-zone-btn {
+      min-height: 28px;
+      border: 1px solid rgba(59, 130, 246, .2);
+      border-radius: 8px;
+      padding: 5px 9px;
+      background: #203047;
+      color: #fff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .meters {
+      display: grid;
+      gap: 5px;
+      width: 116px;
+    }
+
+    .meter {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #465466;
+    }
+
+    .track {
+      height: 7px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #dce5ee;
+    }
+
+    .fill {
+      width: var(--value);
+      height: 100%;
+      border-radius: inherit;
+      transition: width .38s ease;
+      background: var(--fill, var(--blue));
+    }
+
+    .scene {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid rgba(122, 140, 163, .18);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .02)),
+        url("https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80") center / cover;
+    }
+
+    .scene::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(248, 250, 252, .18), rgba(15, 23, 42, .26));
+      pointer-events: none;
+    }
+
+    .status-chip {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      max-width: calc(100% - 24px);
+      gap: 7px;
+      border-radius: 999px;
+      padding: 7px 10px;
+      color: #243044;
+      background: rgba(255, 255, 255, .82);
+      backdrop-filter: blur(12px);
+      font-size: 12px;
+      font-weight: 750;
+      box-shadow: 0 8px 24px rgba(38, 48, 62, .12);
+    }
+
+    .status-chip span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .standee-wrap {
+      position: absolute;
+      inset: auto 0 0;
+      z-index: 2;
+      height: 86%;
+      display: grid;
+      place-items: end center;
+      pointer-events: none;
+    }
+
+    .standee {
+      width: min(44%, 168px);
+      aspect-ratio: 1 / 1.58;
+      position: relative;
+      filter: drop-shadow(0 28px 28px rgba(13, 18, 27, .24));
+      transform-origin: 50% 100%;
+      transition: transform .34s ease, filter .34s ease;
+    }
+
+    .standee::before,
+    .standee::after,
+    .hair,
+    .body,
+    .face,
+    .dress,
+    .arm-left,
+    .arm-right {
+      content: "";
+      position: absolute;
+      display: block;
+    }
+
+    .hair {
+      left: 18%;
+      top: 4%;
+      width: 64%;
+      height: 39%;
+      border-radius: 48% 48% 42% 42%;
+      background: #2f3747;
+      box-shadow: inset 0 -16px 0 rgba(0, 0, 0, .11);
+    }
+
+    .hair::before {
+      content: "";
+      position: absolute;
+      left: -8%;
+      top: 34%;
+      width: 24%;
+      height: 70%;
+      border-radius: 999px;
+      background: #303848;
+      transform: rotate(10deg);
+    }
+
+    .hair::after {
+      content: "";
+      position: absolute;
+      right: -8%;
+      top: 33%;
+      width: 24%;
+      height: 72%;
+      border-radius: 999px;
+      background: #303848;
+      transform: rotate(-10deg);
+    }
+
+    .face {
+      left: 25%;
+      top: 15%;
+      width: 50%;
+      height: 31%;
+      border-radius: 46% 46% 50% 50%;
+      background: #ffd7c8;
+      box-shadow: inset 0 -6px 0 rgba(204, 111, 92, .08);
+    }
+
+    .face::before,
+    .face::after {
+      content: "";
+      position: absolute;
+      top: 42%;
+      width: 8%;
+      height: 8%;
+      border-radius: 50%;
+      background: #263142;
+      transition: transform .25s ease;
+    }
+
+    .face::before {
+      left: 27%;
+    }
+
+    .face::after {
+      right: 27%;
+    }
+
+    .body {
+      left: 26%;
+      top: 45%;
+      width: 48%;
+      height: 47%;
+      border-radius: 28% 28% 12% 12%;
+      background: linear-gradient(180deg, #f7faff 0 28%, #5798d8 29% 58%, #2e5a84 59%);
+      box-shadow: inset 0 12px 0 rgba(255, 255, 255, .24);
+    }
+
+    .dress {
+      left: 18%;
+      top: 64%;
+      width: 64%;
+      height: 31%;
+      border-radius: 52% 52% 12% 12%;
+      background: linear-gradient(180deg, #5798d8, #24496e);
+      clip-path: polygon(23% 0, 77% 0, 100% 100%, 0 100%);
+    }
+
+    .arm-left,
+    .arm-right {
+      top: 51%;
+      width: 13%;
+      height: 35%;
+      border-radius: 999px;
+      background: #ffd0bf;
+      transform-origin: 50% 8%;
+    }
+
+    .arm-left {
+      left: 18%;
+      transform: rotate(18deg);
+    }
+
+    .arm-right {
+      right: 18%;
+      transform: rotate(-18deg);
+    }
+
+    .mouth {
+      position: absolute;
+      left: 43%;
+      top: 62%;
+      width: 14%;
+      height: 7%;
+      border-bottom: 3px solid #ad6170;
+      border-radius: 0 0 999px 999px;
+      transition: all .25s ease;
+    }
+
+    .blush {
+      position: absolute;
+      left: 21%;
+      top: 55%;
+      width: 58%;
+      height: 9%;
+      opacity: 0;
+      transition: opacity .25s ease;
+    }
+
+    .blush::before,
+    .blush::after {
+      content: "";
+      position: absolute;
+      width: 22%;
+      height: 100%;
+      border-radius: 999px;
+      background: rgba(232, 87, 126, .28);
+    }
+
+    .blush::before {
+      left: 0;
+    }
+
+    .blush::after {
+      right: 0;
+    }
+
+    .standee.curly {
+      transform: translateY(2px) rotate(-1deg);
+    }
+
+    .standee.curly .mouth {
+      width: 10%;
+      left: 45%;
+      height: 9%;
+      border-radius: 50%;
+      border: 0;
+      background: #ad6170;
+    }
+
+    .standee.happy {
+      transform: translateY(-4px) rotate(1deg);
+    }
+
+    .standee.happy .mouth {
+      width: 18%;
+      left: 41%;
+      height: 10%;
+      border-bottom-width: 4px;
+    }
+
+    .standee.happy .face::before,
+    .standee.happy .face::after {
+      transform: scaleY(.35);
+    }
+
+    .standee.blushing {
+      transform: translateY(-7px) rotate(-1deg);
+    }
+
+    .standee.blushing .blush {
+      opacity: 1;
+    }
+
+    .standee.blushing .arm-right {
+      transform: rotate(-42deg);
+    }
+
+    .dialogue {
+      margin-top: 10px;
+      border: 1px solid rgba(122, 140, 163, .24);
+      border-radius: 8px;
+      padding: 12px;
+      background: rgba(255, 255, 255, .92);
+      box-shadow: 0 10px 28px rgba(33, 44, 64, .1);
+    }
+
+    .speaker {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 850;
+      color: #344154;
+    }
+
+    .speaker small {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .line {
+      min-height: 56px;
+      font-size: 16px;
+      line-height: 1.45;
+      font-weight: 650;
+      color: #162033;
+    }
+
+    .line strong {
+      color: #c24163;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .action-row.single {
+      grid-template-columns: 1fr;
+    }
+
+    .btn {
+      border: 1px solid rgba(86, 105, 130, .22);
+      border-radius: 8px;
+      min-height: 42px;
+      padding: 9px 10px;
+      background: #fff;
+      color: #1f2a3a;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+
+    .btn:hover {
+      border-color: rgba(59, 130, 246, .52);
+      background: #f7fbff;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn.primary {
+      border-color: rgba(59, 130, 246, .2);
+      color: #fff;
+      background: #2f77d1;
+    }
+
+    .btn.ghost {
+      color: #496074;
+      background: rgba(255, 255, 255, .74);
+    }
+
+    .photo-card {
+      display: none;
+      position: absolute;
+      z-index: 4;
+      left: 18px;
+      right: 18px;
+      bottom: 132px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .6);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 18px 42px rgba(13, 18, 27, .22);
+    }
+
+    .photo-card.show {
+      display: block;
+      animation: rise .22s ease both;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 154px;
+      display: block;
+      object-fit: cover;
+    }
+
+    .photo-caption {
+      padding: 10px 11px;
+      font-size: 13px;
+      font-weight: 750;
+      color: #263244;
+    }
+
+    .image-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(15, 23, 42, .68);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+    }
+
+    .image-viewer {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, .34);
+      animation: rise .22s ease both;
+    }
+
+    .image-viewer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 11px;
+      font-size: 13px;
+      font-weight: 850;
+      color: #263244;
+    }
+
+    .save-photo {
+      min-height: 30px;
+      border: 1px solid rgba(59, 130, 246, .22);
+      border-radius: 8px;
+      padding: 5px 10px;
+      background: #2f77d1;
+      color: #fff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .image-viewer img {
+      width: 100%;
+      height: 330px;
+      display: block;
+      object-fit: cover;
+    }
+
+    .image-viewer-hint {
+      padding: 9px 11px 11px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 720;
+    }
+
+    .feed {
+      padding: 40px 14px 14px;
+      background: #f5f7fb;
+    }
+
+    .feed-header {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .feed-header h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .feed-scroll {
+      height: calc(100% - 44px);
+      overflow: auto;
+      padding-bottom: 10px;
+    }
+
+    .post {
+      border-radius: 8px;
+      border: 1px solid rgba(122, 140, 163, .2);
+      background: #fff;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(33, 44, 64, .08);
+    }
+
+    .post-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .post-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f7a6bd, #73c6f2 70%);
+      flex: none;
+    }
+
+    .post-name {
+      font-size: 14px;
+      font-weight: 850;
+    }
+
+    .post-time {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .post-copy {
+      padding: 0 12px 12px;
+      font-size: 15px;
+      line-height: 1.45;
+      font-weight: 620;
+      color: #223045;
+    }
+
+    .post img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .post-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px 12px 12px;
+    }
+
+    .liked-note {
+      display: none;
+      margin: 10px 0 0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fff7ed;
+      color: #8a4c11;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .liked-note.show {
+      display: block;
+    }
+
+    .choice-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .choice {
+      text-align: left;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fbfdff;
+    }
+
+    .choice b {
+      color: var(--rose);
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    .free-choice {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      align-items: center;
+      min-height: 46px;
+      border: 1px solid rgba(86, 105, 130, .22);
+      border-radius: 8px;
+      padding: 7px;
+      background: #fbfdff;
+    }
+
+    .free-label {
+      color: #334155;
+      font-size: 13px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .free-choice input,
+    .chat-composer input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: #162033;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 720;
+    }
+
+    .free-choice button,
+    .chat-composer button {
+      min-height: 32px;
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      background: #203047;
+      color: #fff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 850;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .result-card,
+    .memory-card {
+      display: none;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(16, 168, 121, .22);
+      background: #f3fbf7;
+      padding: 12px;
+      color: #1d4f3e;
+    }
+
+    .result-card.show,
+    .memory-card.show {
+      display: block;
+    }
+
+    .result-card h3,
+    .memory-card h3 {
+      margin: 0 0 7px;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .result-card p,
+    .memory-card p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      font-weight: 650;
+    }
+
+    .memory-card {
+      border-color: rgba(201, 137, 25, .26);
+      background: #fffbeb;
+      color: #68450b;
+    }
+
+    .chat-composer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+      border: 1px solid rgba(86, 105, 130, .22);
+      border-radius: 8px;
+      padding: 8px;
+      background: #fff;
+    }
+
+    .sent-note {
+      display: none;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 720;
+      line-height: 1.35;
+    }
+
+    .sent-note.show {
+      display: block;
+    }
+
+    .bottom-nav {
+      height: 54px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding-top: 9px;
+    }
+
+    .nav-item {
+      border: 0;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .62);
+      color: #4a596d;
+      font-size: 11px;
+      font-weight: 820;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      background: #203047;
+      color: #fff;
+    }
+
+    .nav-item:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .panel {
+      border: 1px solid rgba(122, 140, 163, .24);
+      border-radius: 8px;
+      padding: 20px;
+      background: rgba(255, 255, 255, .76);
+      box-shadow: 0 14px 44px rgba(33, 44, 64, .1);
+      backdrop-filter: blur(12px);
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.16;
+      letter-spacing: 0;
+    }
+
+    .panel > p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .route {
+      display: grid;
+      gap: 9px;
+      margin-top: 18px;
+    }
+
+    .route-step {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 10px;
+      border: 1px solid rgba(122, 140, 163, .18);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .62);
+    }
+
+    .route-step.active {
+      border-color: rgba(59, 130, 246, .46);
+      background: #f7fbff;
+    }
+
+    .route-num {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: #334155;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .route-step.active .route-num {
+      background: var(--blue);
+    }
+
+    .route-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 850;
+      line-height: 1.25;
+    }
+
+    .route-desc {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .debug {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+      border: 1px solid rgba(122, 140, 163, .18);
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 760;
+    }
+
+    .stat b {
+      display: block;
+      margin-top: 5px;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .reset {
+      width: 100%;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        width: min(100vw - 24px, 520px);
+        align-items: start;
+      }
+
+      .panel {
+        order: -1;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .workspace {
+        width: 100%;
+        padding: 0;
+      }
+
+      .phone-shell {
+        width: 100%;
+        border-radius: 0;
+        padding: 0;
+        aspect-ratio: auto;
+        height: 100vh;
+      }
+
+      .phone-shell::before {
+        display: none;
+      }
+
+      .phone {
+        border-radius: 0;
+      }
+
+      .panel {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="workspace">
+    <section class="phone-shell" aria-label="手机交互 Demo">
+      <div class="phone">
+        <section class="screen lockscreen active" data-screen="lock">
+          <div class="lock-meta">
+            <div class="lock-time">18:42</div>
+            <div class="lock-date">6月8日 周一</div>
+          </div>
+
+          <button class="notification" id="openNotification" type="button">
+            <span class="notification-head">
+              <span class="notification-name"><span class="app-dot"></span>小夏</span>
+              <span>刚刚</span>
+            </span>
+            <span class="notification-title">猜猜我现在在哪里？</span>
+            <span class="notification-body">我有点想试试你昨天说的那个方法。</span>
+          </button>
+          <div class="hint-bar"></div>
+        </section>
+
+        <section class="screen app" data-screen="home">
+          <header class="topbar">
+            <div class="top-title">
+              <h1>小夏</h1>
+              <p id="topStatus">关系第 3 天 · 刚到甜品店</p>
+            </div>
+            <div class="top-side">
+              <button class="qq-zone-btn" id="qqZoneButton" type="button" hidden>QQ空间</button>
+              <div class="meters">
+                <div class="meter">
+                  <span>好感</span>
+                  <div class="track"><div class="fill" id="affectionFill" style="--value: 42%; --fill: var(--rose);"></div></div>
+                </div>
+                <div class="meter">
+                  <span>心情</span>
+                  <div class="track"><div class="fill" id="moodFill" style="--value: 58%; --fill: var(--green);"></div></div>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <div class="scene">
+            <div class="status-chip"><span id="sceneStatus">🍰 甜品店 · 有点紧张</span></div>
+            <div class="standee-wrap">
+              <div class="standee curly" id="standee" aria-hidden="true">
+                <span class="hair"></span>
+                <span class="face"><span class="mouth"></span><span class="blush"></span></span>
+                <span class="body"></span>
+                <span class="dress"></span>
+                <span class="arm-left"></span>
+                <span class="arm-right"></span>
+              </div>
+            </div>
+          </div>
+
+          <section class="dialogue" aria-live="polite">
+            <div class="speaker">
+              <span>小夏</span>
+              <small id="dialogueBadge">私聊</small>
+            </div>
+            <div class="line" id="dialogueLine">你昨晚不是说，焦虑的时候可以吃点甜的吗？我现在在甜品店哦。</div>
+            <div class="choice-list" id="choiceList" hidden>
+              <button class="btn choice" data-choice="care" type="button"><span>那现在好一点了吗？</span><b>好感 +3</b></button>
+              <button class="btn choice" data-choice="promise" type="button"><span>下次我带你点别的。</span><b>好感 +5</b></button>
+              <div class="free-choice">
+                <span class="free-label">自由输入</span>
+                <input id="freeChoiceInput" type="text" placeholder="输入你想说的话..." aria-label="自由输入回复" />
+                <button id="sendFreeChoice" type="button">发送</button>
+              </div>
+            </div>
+            <div class="result-card" id="resultCard">
+              <h3 id="resultTitle">好感变化</h3>
+              <p id="resultText">她看起来轻松了一点。</p>
+            </div>
+            <form class="chat-composer" id="chatComposer" hidden>
+              <input id="chatInput" type="text" placeholder="继续和她聊点什么..." aria-label="继续聊天输入框" />
+              <button type="submit">发送</button>
+            </form>
+            <div class="sent-note" id="sentNote">自由聊天已开始，这部分不再结算本段好感。</div>
+          </section>
+
+          <nav class="bottom-nav" aria-label="Demo 导航">
+            <button class="nav-item active" type="button">主页</button>
+            <button class="nav-item" id="navFeed" type="button" disabled>动态</button>
+            <button class="nav-item" type="button">换装</button>
+            <button class="nav-item" type="button">设置</button>
+          </nav>
+        </section>
+
+        <section class="screen feed" data-screen="feed">
+          <header class="feed-header">
+            <h2>小夏的动态</h2>
+            <button class="btn ghost" id="backHome" type="button">返回</button>
+          </header>
+          <div class="feed-scroll">
+            <article class="post">
+              <div class="post-head">
+                <div class="post-avatar"></div>
+                <div>
+                  <div class="post-name">小夏</div>
+                  <div class="post-time">今天 18:31 · 仅生活圈可见</div>
+                </div>
+              </div>
+              <div class="post-copy">刚才那块蛋糕，甜得有点过分。但今天好像真的没有那么糟了。</div>
+              <img alt="甜品店里的草莓蛋糕" src="https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=900&q=80" />
+              <div class="post-actions">
+                <button class="btn primary" id="likePost" type="button">点赞</button>
+                <button class="btn" id="commentPost" type="button">问问她</button>
+              </div>
+            </article>
+            <div class="liked-note" id="likedNote">她看到你的点赞了。过了几秒，她发来一条私聊。</div>
+          </div>
+        </section>
+
+        <div class="image-overlay" id="imageOverlay" hidden>
+          <div class="image-viewer">
+            <div class="image-viewer-top">
+              <span>小夏发来的照片</span>
+              <button class="save-photo" id="savePhoto" type="button">保存</button>
+            </div>
+            <img alt="甜品店里的草莓蛋糕和咖啡" src="https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=900&q=80" />
+            <div class="image-viewer-hint">再点一下照片关闭</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <h2>锁屏触发路线 Demo</h2>
+      <p>这版严格按一条锁屏消息路线走：先对话，再弹图，关图后回复，数值立刻变化，随后进入普通聊天态，QQ 空间负责二次触发私聊。</p>
+      <div class="route" id="routeList">
+        <div class="route-step active" data-route="lock">
+          <div class="route-num">1</div>
+          <div>
+            <p class="route-title">锁屏消息</p>
+            <p class="route-desc">“猜猜我现在在哪里？”先制造行踪悬念。</p>
+          </div>
+        </div>
+        <div class="route-step" data-route="dialogue">
+          <div class="route-num">2</div>
+          <div>
+            <p class="route-title">点开对话</p>
+            <p class="route-desc">先看到“焦虑可以吃点甜的”这句兑现。</p>
+          </div>
+        </div>
+        <div class="route-step" data-route="photo">
+          <div class="route-num">3</div>
+          <div>
+            <p class="route-title">图片蒙层</p>
+            <p class="route-desc">照片弹出，有保存按钮，再点图片关闭。</p>
+          </div>
+        </div>
+        <div class="route-step" data-route="reply">
+          <div class="route-num">4</div>
+          <div>
+            <p class="route-title">三种回复</p>
+            <p class="route-desc">她说“看着还不错吧”，出现 3 个回复，最后一个是自由输入。</p>
+          </div>
+        </div>
+        <div class="route-step" data-route="result">
+          <div class="route-num">5</div>
+          <div>
+            <p class="route-title">数值变化</p>
+            <p class="route-desc">选择后好感、心情和立绘立刻变化。</p>
+          </div>
+        </div>
+        <div class="route-step" data-route="chat">
+          <div class="route-num">6</div>
+          <div>
+            <p class="route-title">普通聊天态</p>
+            <p class="route-desc">对话结束，下面有输入框，右上有 QQ 空间。</p>
+          </div>
+        </div>
+        <div class="route-step" data-route="feed">
+          <div class="route-num">7</div>
+          <div>
+            <p class="route-title">QQ 空间点赞</p>
+            <p class="route-desc">点开 QQ 空间，给她的动态点赞。</p>
+          </div>
+        </div>
+        <div class="route-step" data-route="return">
+          <div class="route-num">8</div>
+          <div>
+            <p class="route-title">二次私聊回流</p>
+            <p class="route-desc">她看到点赞后，主动把真正的话发回私聊。</p>
+          </div>
+        </div>
+      </div>
+      <div class="debug">
+        <div class="stat"><span>好感</span><b id="statAffection">42</b></div>
+        <div class="stat"><span>心情</span><b id="statMood">58</b></div>
+        <div class="stat"><span>阶段</span><b id="statStage">1</b></div>
+      </div>
+      <button class="btn reset" id="resetDemo" type="button">重置 Demo</button>
+    </aside>
+  </main>
+
+  <script>
+    const state = {
+      affection: 42,
+      mood: 58,
+      stage: "lock",
+      photoShown: false,
+      postLiked: false,
+      choice: null
+    };
+
+    const screens = [...document.querySelectorAll(".screen")];
+    const routeSteps = [...document.querySelectorAll(".route-step")];
+    const affectionFill = document.getElementById("affectionFill");
+    const moodFill = document.getElementById("moodFill");
+    const statAffection = document.getElementById("statAffection");
+    const statMood = document.getElementById("statMood");
+    const statStage = document.getElementById("statStage");
+    const dialogueLine = document.getElementById("dialogueLine");
+    const dialogueBadge = document.getElementById("dialogueBadge");
+    const topStatus = document.getElementById("topStatus");
+    const sceneStatus = document.getElementById("sceneStatus");
+    const choiceList = document.getElementById("choiceList");
+    const freeChoiceInput = document.getElementById("freeChoiceInput");
+    const sendFreeChoice = document.getElementById("sendFreeChoice");
+    const navFeed = document.getElementById("navFeed");
+    const qqZoneButton = document.getElementById("qqZoneButton");
+    const resultCard = document.getElementById("resultCard");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultText = document.getElementById("resultText");
+    const chatComposer = document.getElementById("chatComposer");
+    const chatInput = document.getElementById("chatInput");
+    const sentNote = document.getElementById("sentNote");
+    const imageOverlay = document.getElementById("imageOverlay");
+    const savePhoto = document.getElementById("savePhoto");
+    const likedNote = document.getElementById("likedNote");
+    const standee = document.getElementById("standee");
+    let photoTimer = null;
+
+    const routeIndex = {
+      lock: 1,
+      dialogue: 2,
+      photo: 3,
+      reply: 4,
+      result: 5,
+      chat: 6,
+      feed: 7,
+      return: 8
+    };
+
+    const choiceCopy = {
+      care: {
+        affection: 3,
+        mood: 12,
+        title: "好感 +3 · 心情 +12",
+        line: "嗯……好一点了。你问这个的时候，我突然觉得今天没有白跑。",
+        result: "她没有立刻转移话题，而是认真回答了你。信任感也轻轻往前挪了一点。"
+      },
+      promise: {
+        affection: 5,
+        mood: 10,
+        title: "好感 +5 · 心情 +10",
+        line: "那说好了。下次你不许只推荐店，要告诉我该点哪一款。",
+        result: "她把这句话当成了下次见面的约定。立绘切到害羞差分。"
+      },
+      free: {
+        affection: 4,
+        mood: 10,
+        title: "好感 +4 · 心情 +10",
+        line: "被你这么一说，好像真的轻松了一点。",
+        result: "自由输入被当成关键回复处理。这次她听见的是你的原话。"
+      }
+    };
+
+    function setScreen(name) {
+      screens.forEach(screen => {
+        screen.classList.toggle("active", screen.dataset.screen === name);
+      });
+    }
+
+    function setRoute(stage) {
+      state.stage = stage;
+      routeSteps.forEach(step => {
+        step.classList.toggle("active", step.dataset.route === stage);
+      });
+      statStage.textContent = routeIndex[stage] || 1;
+    }
+
+    function setMeters() {
+      affectionFill.style.setProperty("--value", `${state.affection}%`);
+      moodFill.style.setProperty("--value", `${state.mood}%`);
+      statAffection.textContent = state.affection;
+      statMood.textContent = state.mood;
+    }
+
+    function enterHome() {
+      clearTimeout(photoTimer);
+      setScreen("home");
+      setRoute("dialogue");
+      dialogueBadge.textContent = "私聊";
+      state.photoShown = true;
+      imageOverlay.hidden = true;
+      savePhoto.textContent = "保存";
+      dialogueLine.innerHTML = "你昨晚不是说，<strong>焦虑的时候可以吃点甜的</strong>吗？我现在在甜品店哦。";
+      topStatus.textContent = "关系第 3 天 · 刚到甜品店";
+      sceneStatus.textContent = "🍰 甜品店 · 正在给你发照片";
+      standee.className = "standee happy";
+      choiceList.hidden = true;
+      navFeed.disabled = true;
+      qqZoneButton.hidden = true;
+      resultCard.classList.remove("show");
+      chatComposer.hidden = true;
+      sentNote.classList.remove("show");
+      freeChoiceInput.value = "";
+      photoTimer = setTimeout(showPhoto, 1300);
+    }
+
+    function showPhoto() {
+      state.photoShown = true;
+      setRoute("photo");
+      imageOverlay.hidden = false;
+    }
+
+    function enterFeed() {
+      if (navFeed.disabled) return;
+      setScreen("feed");
+      setRoute("feed");
+    }
+
+    function returnToChat() {
+      setScreen("home");
+      setRoute(state.postLiked ? "return" : "chat");
+    }
+
+    function enterPrivate() {
+      setScreen("home");
+      setRoute("return");
+      imageOverlay.hidden = true;
+      dialogueBadge.textContent = "她看见你的点赞后";
+      topStatus.textContent = "关系第 3 天 · 回到房间";
+      sceneStatus.textContent = "🏠 房间 · 想认真说两句";
+      dialogueLine.innerHTML = "你看到我那条动态了吗？我发得很轻描淡写啦。其实我今天真的有点焦虑，所以才想试试你说的方法。";
+      standee.className = "standee blushing";
+      resultCard.classList.remove("show");
+      choiceList.hidden = true;
+      chatComposer.hidden = false;
+      qqZoneButton.hidden = false;
+    }
+
+    function revealChoicesAfterPhoto() {
+      imageOverlay.hidden = true;
+      dialogueLine.textContent = "看着还不错吧。";
+      dialogueBadge.textContent = "图片已关闭";
+      sceneStatus.textContent = "🍰 甜品店 · 等你回复";
+      setRoute("reply");
+      choiceList.hidden = false;
+    }
+
+    function selectChoice(key, freeText = "") {
+      const copy = choiceCopy[key];
+      if (!copy) return;
+
+      state.choice = key;
+      state.affection = Math.min(100, state.affection + copy.affection);
+      state.mood = Math.min(100, state.mood + copy.mood);
+      setMeters();
+      setRoute("result");
+      standee.className = key === "promise" ? "standee blushing" : "standee happy";
+      dialogueBadge.textContent = "选择后";
+      dialogueLine.textContent = key === "free" && freeText.trim()
+        ? `你说：“${freeText.trim()}” 她低头笑了一下。${copy.line}`
+        : copy.line;
+      choiceList.hidden = true;
+      resultTitle.textContent = copy.title;
+      resultText.textContent = copy.result;
+      resultCard.classList.add("show");
+      navFeed.disabled = false;
+      qqZoneButton.hidden = false;
+      chatComposer.hidden = false;
+      topStatus.textContent = "关系第 3 天 · 她记住了这个约定";
+      sceneStatus.textContent = "✨ 心情变好了";
+    }
+
+    function resetDemo() {
+      clearTimeout(photoTimer);
+      state.affection = 42;
+      state.mood = 58;
+      state.stage = "lock";
+      state.photoShown = false;
+      state.postLiked = false;
+      state.choice = null;
+      setMeters();
+      setScreen("lock");
+      setRoute("lock");
+      imageOverlay.hidden = true;
+      savePhoto.textContent = "保存";
+      likedNote.classList.remove("show");
+      resultCard.classList.remove("show");
+      choiceList.hidden = true;
+      navFeed.disabled = true;
+      qqZoneButton.hidden = true;
+      chatComposer.hidden = true;
+      sentNote.classList.remove("show");
+      standee.className = "standee curly";
+      freeChoiceInput.value = "";
+    }
+
+    document.getElementById("openNotification").addEventListener("click", enterHome);
+    document.getElementById("navFeed").addEventListener("click", enterFeed);
+    qqZoneButton.addEventListener("click", enterFeed);
+    document.getElementById("backHome").addEventListener("click", returnToChat);
+    imageOverlay.addEventListener("click", revealChoicesAfterPhoto);
+    savePhoto.addEventListener("click", event => {
+      event.stopPropagation();
+      savePhoto.textContent = "已保存";
+    });
+    document.getElementById("likePost").addEventListener("click", () => {
+      state.postLiked = true;
+      likedNote.classList.add("show");
+      setTimeout(enterPrivate, 650);
+    });
+    document.getElementById("commentPost").addEventListener("click", enterPrivate);
+    document.querySelectorAll("[data-choice]").forEach(button => {
+      button.addEventListener("click", () => selectChoice(button.dataset.choice));
+    });
+    sendFreeChoice.addEventListener("click", () => selectChoice("free", freeChoiceInput.value));
+    chatComposer.addEventListener("submit", event => {
+      event.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+      setRoute("chat");
+      dialogueBadge.textContent = "自由聊天";
+      dialogueLine.textContent = `你说：“${text}” 她认真看完了，像是准备继续聊下去。`;
+      sentNote.classList.add("show");
+      chatInput.value = "";
+    });
+    document.getElementById("resetDemo").addEventListener("click", resetDemo);
+
+    setMeters();
+  </script>
+</body>
+</html>

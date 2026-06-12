@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Galpet 打动瞬间叙事板</title>
+  <style>
+    :root {
+      --ink: #25212a;
+      --soft-ink: #5e5867;
+      --muted: #8c8494;
+      --paper: #fbf7f0;
+      --line: rgba(36, 30, 43, 0.12);
+      --rose: #e66c82;
+      --tea: #4f9b8f;
+      --coffee: #9a6a49;
+      --night: #272738;
+      --gold: #e3ad62;
+      font-family: Inter, "SF Pro Display", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 5%, rgba(230, 108, 130, 0.16), transparent 28%),
+        radial-gradient(circle at 86% 8%, rgba(79, 155, 143, 0.16), transparent 30%),
+        linear-gradient(135deg, #fbf7f1 0%, #ebe5dc 58%, #f5f1e8 100%);
+    }
+
+    .page {
+      width: 1680px;
+      margin: 0 auto;
+      padding: 40px 44px 56px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: end;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 42px;
+      letter-spacing: 0;
+      line-height: 1.08;
+    }
+
+    .lead {
+      margin: 0;
+      max-width: 800px;
+      color: var(--soft-ink);
+      font-size: 17px;
+      line-height: 1.8;
+      font-weight: 600;
+    }
+
+    .formula {
+      justify-self: end;
+      width: 520px;
+      padding: 22px 24px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 18px 48px rgba(45, 36, 32, 0.1);
+    }
+
+    .formula-title {
+      margin-bottom: 12px;
+      color: var(--rose);
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .formula-line {
+      color: #2d2933;
+      font-size: 21px;
+      line-height: 1.45;
+      font-weight: 850;
+    }
+
+    .grid {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .moment {
+      min-height: 444px;
+      padding: 20px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 20px 56px rgba(45, 36, 32, 0.09);
+      display: grid;
+      grid-template-columns: 296px 1fr;
+      gap: 22px;
+      overflow: hidden;
+    }
+
+    .moment:nth-child(2n) {
+      background: rgba(248, 252, 249, 0.74);
+    }
+
+    .moment-copy {
+      padding: 8px 6px 8px 0;
+    }
+
+    .eyebrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #2c2932;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      line-height: 1.28;
+      letter-spacing: 0;
+    }
+
+    .where {
+      margin: 0 0 16px;
+      color: var(--soft-ink);
+      font-size: 14px;
+      line-height: 1.65;
+      font-weight: 650;
+    }
+
+    .why {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(38, 34, 43, 0.06);
+      color: #4f4858;
+      font-size: 13px;
+      line-height: 1.6;
+      font-weight: 700;
+    }
+
+    .phone {
+      position: relative;
+      width: 286px;
+      height: 402px;
+      border-radius: 34px;
+      padding: 10px;
+      background: #15141a;
+      box-shadow: 0 18px 38px rgba(20, 18, 24, 0.24);
+    }
+
+    .screen {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      border-radius: 25px;
+      background: #f9f4ed;
+    }
+
+    .statusbar {
+      position: absolute;
+      z-index: 6;
+      top: 12px;
+      left: 17px;
+      right: 17px;
+      display: flex;
+      justify-content: space-between;
+      color: rgba(36, 31, 42, 0.76);
+      font-size: 10px;
+      font-weight: 820;
+    }
+
+    .lock-screen {
+      background:
+        radial-gradient(circle at 72% 18%, rgba(228, 176, 103, 0.26), transparent 24%),
+        linear-gradient(180deg, #222536, #5b5363 58%, #24242d);
+      color: #fff;
+    }
+
+    .clock {
+      position: absolute;
+      top: 44px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 48px;
+      font-weight: 760;
+      letter-spacing: 0;
+    }
+
+    .notif {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 142px;
+      min-height: 102px;
+      padding: 14px;
+      border-radius: 22px;
+      background: rgba(20, 20, 28, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 36px rgba(0, 0, 0, 0.22);
+    }
+
+    .notif-name,
+    .chat-name,
+    .moment-name {
+      color: #f3b56e;
+      font-size: 11px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .notif-text {
+      color: #fff7ee;
+      font-size: 15px;
+      line-height: 1.45;
+      font-weight: 760;
+    }
+
+    .chat-screen {
+      background: linear-gradient(180deg, #fbf8f3, #ede7df);
+    }
+
+    .chat-head {
+      position: absolute;
+      z-index: 5;
+      top: 32px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .bubble {
+      max-width: 218px;
+      padding: 12px 13px;
+      border-radius: 18px;
+      background: #fff;
+      color: #2c2831;
+      box-shadow: 0 10px 24px rgba(48, 40, 34, 0.1);
+      font-size: 14px;
+      line-height: 1.46;
+      font-weight: 710;
+    }
+
+    .bubble.her {
+      position: absolute;
+      left: 18px;
+    }
+
+    .bubble.me {
+      position: absolute;
+      right: 18px;
+      background: #2d2933;
+      color: white;
+    }
+
+    .bubble.small {
+      font-size: 12px;
+    }
+
+    .photo-card {
+      position: absolute;
+      left: 18px;
+      top: 104px;
+      width: 214px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 16px 32px rgba(48, 40, 34, 0.12);
+    }
+
+    .photo {
+      height: 110px;
+      background:
+        radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.65), transparent 26%),
+        linear-gradient(135deg, #c9d6ca, #b98a61 56%, #765642);
+    }
+
+    .photo.park {
+      background:
+        radial-gradient(circle at 78% 18%, rgba(255, 242, 174, 0.68), transparent 26%),
+        linear-gradient(135deg, #94b892, #d6c682 58%, #8e8f65);
+    }
+
+    .photo-text {
+      padding: 10px 12px 12px;
+      font-size: 13px;
+      line-height: 1.44;
+      font-weight: 760;
+    }
+
+    .moments-screen {
+      background:
+        linear-gradient(180deg, #f9f6ef, #ecf0eb);
+    }
+
+    .cover {
+      height: 96px;
+      background:
+        radial-gradient(circle at 70% 28%, rgba(255, 255, 255, 0.64), transparent 22%),
+        linear-gradient(135deg, #b9cabe, #e3bf91);
+    }
+
+    .avatar {
+      position: absolute;
+      top: 72px;
+      right: 22px;
+      width: 58px;
+      height: 58px;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 50% 40%, #ffd7c5 0 17px, transparent 18px),
+        linear-gradient(145deg, #2b2435, #df7184);
+      border: 3px solid white;
+      box-shadow: 0 8px 18px rgba(40, 32, 36, 0.18);
+    }
+
+    .post {
+      position: absolute;
+      top: 136px;
+      left: 16px;
+      right: 16px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 16px 30px rgba(54, 46, 40, 0.12);
+    }
+
+    .post-name {
+      color: var(--rose);
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .post-text {
+      font-size: 14px;
+      line-height: 1.46;
+      font-weight: 730;
+    }
+
+    .post-image {
+      margin-top: 10px;
+      height: 96px;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 74% 22%, rgba(255, 255, 255, 0.7), transparent 23%),
+        linear-gradient(135deg, #b6c7c0, #b98962 58%, #6d5548);
+    }
+
+    .comment {
+      margin-top: 10px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(42, 38, 46, 0.06);
+      color: var(--soft-ink);
+      font-size: 12px;
+      font-weight: 740;
+    }
+
+    .home-screen {
+      background:
+        radial-gradient(circle at 78% 18%, rgba(255, 255, 255, 0.65), transparent 23%),
+        linear-gradient(180deg, #f5e1bd, #efe9e0 44%, #f7d0cc);
+    }
+
+    .girl {
+      position: absolute;
+      left: 50%;
+      bottom: 82px;
+      width: 112px;
+      height: 210px;
+      transform: translateX(-50%);
+    }
+
+    .girl::before {
+      content: "";
+      position: absolute;
+      left: 28px;
+      top: 0;
+      width: 58px;
+      height: 70px;
+      border-radius: 34px 34px 27px 27px;
+      background:
+        radial-gradient(circle at 50% 56%, #ffd7c5 0 20px, transparent 21px),
+        linear-gradient(145deg, #2b2435, #6f4758);
+      box-shadow: 0 10px 18px rgba(40, 30, 34, 0.16);
+    }
+
+    .girl::after {
+      content: "";
+      position: absolute;
+      left: 16px;
+      top: 66px;
+      width: 82px;
+      height: 142px;
+      border-radius: 44px 44px 18px 18px;
+      background: linear-gradient(145deg, #fff3e8, #e66c82 54%, #7c5676);
+      box-shadow: 0 20px 28px rgba(50, 28, 38, 0.16);
+    }
+
+    .hint {
+      position: absolute;
+      top: 50px;
+      left: 22px;
+      right: 22px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chip {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #5a4d58;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .dialog {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 26px;
+      padding: 14px 15px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: 0 16px 30px rgba(54, 46, 40, 0.13);
+    }
+
+    .dialog-text {
+      font-size: 14px;
+      line-height: 1.48;
+      font-weight: 760;
+    }
+
+    .chapter-screen {
+      background:
+        radial-gradient(circle at 75% 14%, rgba(233, 186, 110, 0.28), transparent 24%),
+        linear-gradient(180deg, #252538, #3f3b4b 58%, #24242f);
+      color: #fff;
+    }
+
+    .chapter-title {
+      position: absolute;
+      top: 46px;
+      left: 18px;
+      right: 18px;
+      color: #f3b56e;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .choice-stack {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 22px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .choice {
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff9ef;
+      font-size: 13px;
+      line-height: 1.34;
+      font-weight: 780;
+    }
+
+    .chapter-line {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 166px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(22, 22, 31, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 15px;
+      line-height: 1.48;
+      font-weight: 760;
+    }
+
+    .memory-card {
+      position: absolute;
+      inset: 42px 20px 36px;
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.68), transparent 26%),
+        linear-gradient(145deg, #fff8ef, #e8d0b8 62%, #b98d70);
+      box-shadow: 0 18px 34px rgba(50, 35, 28, 0.18);
+      padding: 20px;
+    }
+
+    .memory-title {
+      margin: 0 0 14px;
+      color: #6f473b;
+      font-size: 22px;
+      line-height: 1.22;
+      font-weight: 900;
+    }
+
+    .memory-body {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 24px;
+      color: #49352e;
+      font-size: 14px;
+      line-height: 1.55;
+      font-weight: 760;
+    }
+
+    .caption-line {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(43, 37, 48, 0.12);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      font-weight: 750;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div>
+        <h1>10 个打动人的瞬间</h1>
+        <p class="lead">把她当成一个异地网恋对象，而不是一个自称 AI 的角色。用户打动的不是“她会回复”，而是：用户说过的话进入了她的一天，她又通过锁屏、私聊、动态和竖屏 Galgame 章节，把这件事带回到用户身边。</p>
+      </div>
+      <div class="formula">
+        <div class="formula-title">产品情绪公式</div>
+        <div class="formula-line">你说过什么 → 她记住了 → 她真的做了点什么 → 你在手机里一点点发现。</div>
+      </div>
+    </header>
+
+    <section class="grid">
+      <article class="moment">
+        <div class="phone">
+          <div class="screen lock-screen">
+            <div class="statusbar"><span>20:43</span><span>锁屏</span></div>
+            <div class="clock">20:43</div>
+            <div class="notif">
+              <div class="notif-name">凛</div>
+              <div class="notif-text">你昨天提到的那个作者更新了。我看完了，有一句我觉得你会喜欢。</div>
+            </div>
+          </div>
+        </div>
+        <div class="moment-copy">
+          <div class="eyebrow"><span class="number">01</span><span>锁屏 / 主动消息</span></div>
+          <h2>她主动发来你可能感兴趣的东西</h2>
+          <p class="where">用户没有打开 App，只是在锁屏看到她的消息。点开后，她不是泛泛问候，而是发来一张截图感卡片，圈出一句你可能会喜欢的话。</p>
+          <div class="why">打动点：她把外部世界和用户兴趣连起来了。这里的“主动”不是打扰，而是“我看到这个，第一个想到你”。</div>
+          <div class="caption-line">界面原则：通知文案必须像一个人的消息，不像系统推送。</div>
+        </div>
+      </article>
+
+      <article class="moment">
+        <div class="phone">
+          <div class="screen moments-screen">
+            <div class="statusbar"><span>15:18</span><span>动态</span></div>
+            <div class="cover"></div>
+            <div class="avatar"></div>
+            <div class="post">
+              <div class="post-name">凛</div>
+              <div class="post-text">去了你说的那家。窗边位置确实很好，但咖啡好苦。你是不是故意没提醒我？</div>
+              <div class="post-image"></div>
+              <div class="comment">你：我就说吧，那里是看窗景，不是喝咖啡。</div>
+            </div>
+          </div>
+        </div>
+        <div class="moment-copy">
+          <div class="eyebrow"><span class="number">02</span><span>动态 / 用户影响日程</span></div>
+          <h2>你聊过一家咖啡厅，第二天她真的去了</h2>
+          <p class="where">前一天私聊里，用户随口推荐了一家咖啡厅。第二天下午，用户刷她的动态，看到她去了那家店，还吐槽咖啡很苦。</p>
+          <div class="why">打动点：不是她记住一句话，而是用户的话改变了她第二天的安排。关系开始影响她的生活。</div>
+          <div class="caption-line">界面原则：动态是异步发现，不是“她的一天”流水账。</div>
+        </div>
+      </article>
+
+      <article class="moment">
+        <div class="phone">
+          <div class="screen home-screen">
+            <div class="statusbar"><span>18:04</span><span>房间</span></div>
+            <div class="hint">
+              <div class="chip">☕ …… 1小时前</div>
+              <div class="chip">有点别扭</div>
+            </div>
+            <div class="girl"></div>
+            <div class="dialog">
+              <div class="moment-name">凛</div>
+              <div class="dialog-text">你问这个干嘛……也不是不能告诉你。</div>
+            </div>
+          </div>
+        </div>
+        <div class="moment-copy">
+          <div class="eyebrow"><span class="number">03</span><span>主界面 / 模糊线索</span></div>
+          <h2>她不把日程摊给你看，只留下一个线索</h2>
+          <p class="where">用户打开主页，只看到名字下方的“☕ …… 1小时前”。用户问她，她才慢慢说出今天去了你推荐的地方。</p>
+          <div class="why">打动点：亲密关系需要信息差。不是系统告诉你她做了什么，而是你通过关系问出来。</div>
+          <div class="caption-line">界面原则：状态栏要像社交签名，不像任务日志。</div>
+        </div>
+      </article>
+
+      <article class="moment">
+        <div class="phone">
+          <div class="screen moments-screen">
+            <div class="statusbar"><span>17:35</span><span>动态</span></div>
+            <div class="cover" style="background:linear-gradient(135deg,#99b78d,#dac687)"></div>
+            <div class="avatar"></div>
+            <div class="post">
+              <div class="post-name">凛</div>
+              <div class="post-text">散步确实有点用。但我不会承认你说对了。</div>
+              <div class="post-image" style="background:linear-gradient(135deg,#8fb58e,#dcc782 56%,#798c62)"></div>
+            </div>
+          </div>
+        </div>
+        <div class="moment-copy">
+          <div class="eyebrow"><span class="number">04</span><span>动态 / 建议变行动</span></div>
+          <h2>你昨晚的建议，变成了她今天的安排</h2>
+          <p class="where">用户昨晚说“心情不好可以出去散步”。她嘴上嫌弃，第二天却发了散步动态，还别扭地不承认你说对了。</p>
+          <div class="why">打动点：角色性格和关系影响同时成立。她不是执行命令，而是嘴硬地采纳了你的建议。</div>
+          <div class="caption-line">界面原则：动态里的语气要保留人设，不要像行为记录。</div>
+        </div>
+      </article>
+
+      <article class="moment">
+        <div class="phone">
+          <div class="screen chat-screen">
+            <div class="statusbar"><span>21:06</span><span>私聊</span></div>
+            <div class="chat-head">凛</div>
+            <div class="bubble her small" style="top:82px">你刚刚给我那条动态点了赞。</div>
+            <div class="bubble her" style="top:144px">那我能不能跟你说实话？</div>
+            <div class="bubble me" style="top:248px">可以。怎么了？</div>
+          </div>
+        </div>
+        <div class="moment-copy">
+          <div class="eyebrow"><span class="number">05</span><span>动态 → 私聊</span></div>
+          <h2>她发朋友圈，但真正的话留给私聊</h2>
+          <p class="where">动态里她只写“今天看到一个很讨厌的话题”。用户点赞后，几分钟后她私聊你，问能不能说实话。</p>
+          <div class="why">打动点：动态是公开线索，私聊是亲密空间。用户感到自己不是旁观者，而是她选择倾诉的人。</div>
+          <div class="caption-line">界面原则：动态和私聊要互相触发，不是两个孤立模块。</div>
+        </div>
+      </article>
+
+      <article class="moment">
+        <div class="phone">
+          <div class="screen chat-screen">
+            <div class="statusbar"><span>23:40</span><span>私聊</span></div>
+            <div class="chat-head">凛</div>
+            <div class="bubble her" style="top:84px">我其实 9 点多就想找你了。</div>
+            <div class="bubble her" style="top:156px">但你说过晚上要专心，我忍住了。</div>
+            <div class="bubble her" style="top:242px">现在可以说了吗？</div>
+          </div>
+        </div>
+        <div class="moment-copy">
+          <div class="eyebrow"><span class="number">06</span><span>私聊 / 克制主动</span></div>
+          <h2>她记得你不喜欢被打扰，所以忍住了</h2>
+          <p class="where">用户曾设置晚上工作时不要频繁找。她有事想说，但没有发通知。用户晚点打开 App，她才告诉你。</p>
+          <div class="why">打动点：真正像人的主动，不只是“多发消息”，也包括知道什么时候不发。</div>
+          <div class="caption-line">界面原则：克制也是亲密互动的一部分。</div>
+        </div>
+      </article>
+
+      <article class="moment">
+        <div class="phone">
+          <div class="screen home-screen" style="background:linear-gradient(180deg,#ede8e1,#dcd6d4)">
+            <div class="statusbar"><span>次日 10:12</span><span>房间</span></div>
+            <div class="hint">
+              <div class="chip">写了又删</div>
+              <div class="chip">安静</div>
+            </div>
+            <div class="girl" style="opacity:.88"></div>
+            <div class="dialog">
+              <div class="moment-name">凛</div>
+              <div class="dialog-text">没什么。只是昨天看到一件事，差点发给你，后来又觉得你可能很忙。</div>
+            </div>
+          </div>
+        </div>
+        <div class="moment-copy">
+          <div class="eyebrow"><span class="number">07</span><span>状态 / 情绪余温</span></div>
+          <h2>你没回她，她不是掉好感，而是状态变了</h2>
+          <p class="where">用户一天没回。第二天主界面没有惩罚弹窗，只看到状态“写了又删”。点进私聊，她轻描淡写地说了原因。</p>
+          <div class="why">打动点：关系张力不靠扣分，而靠行为痕迹。她有情绪，但没有变成任务惩罚。</div>
+          <div class="caption-line">界面原则：负反馈要像人际关系，不像数值系统。</div>
+        </div>
+      </article>
+
+      <article class="moment">
+        <div class="phone">
+          <div class="screen moments-screen">
+            <div class="statusbar"><span>22:18</span><span>仅你可见</span></div>
+            <div class="cover" style="background:linear-gradient(135deg,#8c9099,#d9c09b)"></div>
+            <div class="avatar"></div>
+            <div class="post">
+              <div class="post-name">凛 · 仅你可见</div>
+              <div class="post-text">今天路过那家店，突然想到你。很烦，我为什么会因为一个招牌想起你。</div>
+              <div class="post-image"></div>
+            </div>
+          </div>
+        </div>
+        <div class="moment-copy">
+          <div class="eyebrow"><span class="number">08</span><span>高好感 / 私密动态</span></div>
+          <h2>好感解锁的不是福利，而是更私密的表达</h2>
+          <p class="where">低关系时她发普通生活动态。关系更近后，她开始发“仅你可见”的动态，承认某个地点让她想起你。</p>
+          <div class="why">打动点：亲密不是露骨奖励，而是她愿意把“想你”这种脆弱表达留给你。</div>
+          <div class="caption-line">界面原则：好感解锁表达深度，而不是简单福利。</div>
+        </div>
+      </article>
+
+      <article class="moment">
+        <div class="phone">
+          <div class="screen chapter-screen">
+            <div class="statusbar"><span>21:30</span><span>关系章节</span></div>
+            <div class="chapter-title">《窗边位置》</div>
+            <div class="chapter-line">“你说那里适合一个人待着。我今天坐了一会儿，突然明白你为什么喜欢那里了。”</div>
+            <div class="choice-stack">
+              <div class="choice">A. 那里适合放空，也适合想人。</div>
+              <div class="choice">B. 下次我可以陪你一起去。</div>
+              <div class="choice">C. 你居然真的去了？</div>
+            </div>
+          </div>
+        </div>
+        <div class="moment-copy">
+          <div class="eyebrow"><span class="number">09</span><span>竖屏 Galgame / 预制章节</span></div>
+          <h2>她的一天自然触发关系章节</h2>
+          <p class="where">前置条件是：用户推荐咖啡厅、她第二天去了、用户评论动态、关系信任到阈值。晚上触发预制章节《窗边位置》。</p>
+          <div class="why">打动点：不是随机副本，而是用户行为、她的一天、关系阈值一起扣上了。</div>
+          <div class="caption-line">界面原则：预制情绪曲线 + AI 个性化台词。</div>
+        </div>
+      </article>
+
+      <article class="moment">
+        <div class="phone">
+          <div class="screen">
+            <div class="statusbar"><span>回忆</span><span>已收藏</span></div>
+            <div class="memory-card">
+              <h3 class="memory-title">《窗边位置》</h3>
+              <div class="memory-body">昨天你提到一家咖啡厅。今天她去了。她说咖啡很苦，但窗边很好。你们第一次有了一个共同地点。</div>
+            </div>
+          </div>
+        </div>
+        <div class="moment-copy">
+          <div class="eyebrow"><span class="number">10</span><span>回忆卡 / 关系证据</span></div>
+          <h2>回忆卡记录的不是剧情，而是你真的影响过她</h2>
+          <p class="where">关系章节结束后生成回忆卡。以后她会偶尔提到这家店，甚至拿“苦咖啡”开你的玩笑。</p>
+          <div class="why">打动点：回忆卡不是战利品，是证据。它证明你们之间发生过事，而且这件事改变了她后来的表达。</div>
+          <div class="caption-line">界面原则：沉淀共同经历，不沉淀任务进度。</div>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
